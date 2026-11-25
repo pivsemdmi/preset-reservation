@@ -1,9 +1,6 @@
 services:
   app:
     build: ./resources/docker/app
-    container_name: ${PROJECT_PREFIX:-preset-reservation}-app
-    hostname: ${PROJECT_PREFIX:-preset-reservation}-app
-    init: true
     volumes:
       - ./:/var/www/default/
     environment:
@@ -28,7 +25,6 @@ services:
 
   database:
     image: mysql:8.4
-    container_name: ${PROJECT_PREFIX:-preset-reservation}-database
     environment:
       MYSQL_DATABASE: "${DB_NAME:?DB_NAME is required}"
       MYSQL_USER: "${DB_USERNAME:?DB_USERNAME is required}"
