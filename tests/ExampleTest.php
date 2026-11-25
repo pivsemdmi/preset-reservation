@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests;
 
-use PHPUnit\Framework\TestCase;
+use Phalcon\Talon\PHPUnit\AbstractUnitTestCase;
 
-final class ExampleTest extends TestCase
+final class ExampleTest extends AbstractUnitTestCase
 {
     public function testBasicTest(): void
     {

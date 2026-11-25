@@ -12,6 +12,7 @@
     "require-dev": {
         "phalcon/code-quality": "^1.0",
         "phalcon/ide-stubs": "^5.23",
+        "phalcon/talon": "^1.0",
         "phpstan/phpstan": "^2.3",
         "phpunit/phpunit": "^13"
     },
@@ -32,7 +33,7 @@
         ],
         "migrate": "phinx migrate -c resources/phinx.php",
         "migrate:test": "phinx migrate -c resources/phinx.php --environment=mysql_test @no_additional_args",
-        "test": "phpunit -c resources/phpunit.xml.dist"
+        "test": "talon run"
     },
     "autoload": {
         "psr-4": {
