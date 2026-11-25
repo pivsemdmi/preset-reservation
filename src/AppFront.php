@@ -13,6 +13,7 @@ use Phalcon\Di\FactoryDefault;
 use Phalcon\Di\ServiceProviderInterface;
 use Phalcon\Http\ResponseInterface;
 use Phalcon\Mvc\Application;
+use RuntimeException;
 
 final class AppFront
 {
@@ -28,7 +29,11 @@ final class AppFront
             return '/';
         }
 
-        return (string) $uri;
+        if (!is_string($uri) || $uri === '') {
+            throw new RuntimeException('REQUEST_URI must be a non-empty string');
+        }
+
+        return $uri;
     }
 
     public function boot(): DiInterface
