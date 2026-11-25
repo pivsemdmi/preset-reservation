@@ -10,11 +10,20 @@
         "robmorgan/phinx": "^0.16.12"
     },
     "require-dev": {
+        "phalcon/code-quality": "^1.0",
         "phalcon/ide-stubs": "^5.23",
         "phpstan/phpstan": "^2.3"
     },
     "scripts": {
         "analyze": "phpstan analyse -c resources/phpstan.neon",
+        "cs-check": [
+            "php-cs-fixer fix --config=resources/php-cs-fixer.php --dry-run --diff",
+            "phpcs --standard=resources/phpcs.xml"
+        ],
+        "cs-fix": [
+            "php-cs-fixer fix --config=resources/php-cs-fixer.php",
+            "phpcbf --standard=resources/phpcs.xml"
+        ],
         "migrate": "phinx migrate -c resources/phinx.php"
     },
     "autoload": {
@@ -23,6 +32,9 @@
         }
     },
     "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        },
         "sort-packages": true
     },
     "authors": [
