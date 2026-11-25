@@ -19,3 +19,15 @@ docker compose up -d --wait
 ```
 
 Open <http://localhost:8080>.
+
+Stop the project.
+
+```sh
+docker compose down
+```
+
+Start it again.
+
+```sh
+docker compose up -d --wait
+```
