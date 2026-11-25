@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Controllers\Base\CrestControllerBase;
+use Phalcon\Mvc\Controller;
 
-final class IndexController extends CrestControllerBase
+final class IndexController extends Controller
 {
     public function indexAction(): void
     {
