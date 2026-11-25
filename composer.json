@@ -17,6 +17,11 @@
     },
     "scripts": {
         "analyze": "phpstan analyse -c resources/phpstan.neon",
+        "check": [
+            "@test",
+            "@analyze",
+            "@cs-check"
+        ],
         "cs-check": [
             "php-cs-fixer fix --config=resources/php-cs-fixer.php --dry-run --diff",
             "phpcs --standard=resources/phpcs.xml"
