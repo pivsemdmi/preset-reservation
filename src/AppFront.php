@@ -20,6 +20,17 @@ final class AppFront
     {
     }
 
+    private static function getRequestUri(): string
+    {
+        $uri = $_SERVER['REQUEST_URI'] ?? null;
+
+        if (is_null($uri)) {
+            return '/';
+        }
+
+        return (string) $uri;
+    }
+
     public function boot(): DiInterface
     {
         $container = new FactoryDefault();
@@ -33,7 +44,7 @@ final class AppFront
 
     public function run(): int
     {
-        $uri      = (string) ($_SERVER['REQUEST_URI'] ?? '/');
+        $uri      = self::getRequestUri();
         $response = (new Application($this->boot()))->handle($uri);
 
         if ($response instanceof ResponseInterface) {
