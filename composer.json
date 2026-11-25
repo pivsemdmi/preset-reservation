@@ -1,4 +1,6 @@
 {
+    "name": "pivsemdmi/preset-reservation",
+    "description": "Product preset catalog and reservation system built with Phalcon, MySQL, Volt and Vue 3.",
     "type": "project",
     "require": {
         "php": ">=8.5",
