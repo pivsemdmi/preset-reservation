@@ -22,15 +22,13 @@ final class ViewProvider implements ServiceProviderInterface
         $viewsDir = $this->viewsDir;
         $cacheDir = $this->cacheDir;
 
-        // Not a static closure: the container binds each closure to itself,
-        // and a static closure gives a warning there. Thus $this in the
-        // closures is the container, and the folders come in with use.
-        $di->setShared('view', function () use ($viewsDir, $cacheDir): View {
+        // Phalcon binds both factories to the container.
+        $di->setShared('view', function () use ($di, $viewsDir, $cacheDir): View {
             $view = new View();
             $view->setViewsDir($viewsDir . '/');
             $view->registerEngines([
-                '.volt' => function (View $view) use ($cacheDir): Volt {
-                    $volt = new Volt($view, $this);
+                '.volt' => function (View $view) use ($di, $cacheDir): Volt {
+                    $volt = new Volt($view, $di);
                     $volt->setOptions(['path' => $cacheDir . '/', 'separator' => '_']);
 
                     return $volt;
