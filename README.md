@@ -4,6 +4,8 @@ A Phalcon MVC application.
 
 ## Run it
 
+If `.env` is missing, run `cp .env.example .env`.
+
 With docker:
 
     ./crest up
