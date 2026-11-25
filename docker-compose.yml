@@ -14,7 +14,12 @@ services:
       - "${APP_PORT:-8080}:8080"
     volumes:
       - .:/srv
-    env_file: .env
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
     depends_on:
       database:
         condition: service_healthy
