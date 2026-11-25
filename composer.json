@@ -4,6 +4,8 @@
     "type": "project",
     "require": {
         "php": ">=8.5",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
         "ext-phalcon": "^5.23"
     },
     "autoload": {
