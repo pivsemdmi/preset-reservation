@@ -14,13 +14,6 @@ use Phalcon\Di\ServiceProviderInterface;
 use Phalcon\Http\ResponseInterface;
 use Phalcon\Mvc\Application;
 
-/**
- * The front controller. public/index.php runs it for every request,
- * and crest.php names it, so that crest can boot it.
- *
- * Add a service with a provider in providers(). `crest make:provider` writes
- * the provider, and prints the line to add here.
- */
 final class AppFront
 {
     public function __construct(private readonly string $projectRoot)
