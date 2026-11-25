@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<phpunit recordTestRunHistory="false">
+    <testsuites>
+        <testsuite name="preset-reservation">
+            <directory>../tests</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <env name="DB_NAME" value="testing" force="true"/>
+    </php>
+</phpunit>

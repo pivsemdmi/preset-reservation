@@ -11,11 +11,15 @@ parameters:
         uncheckedExceptionClasses:
             - RuntimeException
             - LogicException
+    excludePaths:
+        analyse:
+            - ../tests/_output
     level: 10
     paths:
         - ../db
         - ../public
         - ../src
+        - ../tests
         - phinx.php
     reportPossiblyNonexistentConstantArrayOffset: true
     reportPossiblyNonexistentGeneralArrayOffset: true

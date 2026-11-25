@@ -11,6 +11,7 @@ return ConfigFactory::create(
         $root . '/db',
         $root . '/public',
         $root . '/src',
+        $root . '/tests',
     ],
     $root . '/tests/_output/.php-cs-fixer.cache'
 );
