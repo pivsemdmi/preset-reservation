@@ -24,7 +24,8 @@
             "php-cs-fixer fix --config=resources/php-cs-fixer.php",
             "phpcbf --standard=resources/phpcs.xml"
         ],
-        "migrate": "phinx migrate -c resources/phinx.php"
+        "migrate": "phinx migrate -c resources/phinx.php",
+        "migrate:test": "phinx migrate -c resources/phinx.php --environment=mysql_test @no_additional_args"
     },
     "autoload": {
         "psr-4": {

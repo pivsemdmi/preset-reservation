@@ -39,6 +39,7 @@ docker compose up -d --wait
 After you start the app, run these commands.
 
 ```sh
+docker compose exec app composer migrate:test
 docker compose exec app composer analyze
 docker compose exec app composer cs-check
 ```

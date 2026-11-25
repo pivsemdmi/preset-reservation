@@ -24,6 +24,14 @@ foreach ($configKeys as $key => $variable) {
     $connection[$key] = $value;
 }
 
+$testConnection = array_replace($connection, [
+    'name' => 'testing',
+]);
+
+if ($connection['name'] === $testConnection['name']) {
+    throw new RuntimeException("'testing' is reserved for tests.");
+}
+
 $root = dirname(__DIR__);
 
 return [
@@ -39,5 +47,6 @@ return [
         'default_migration_table' => 'phinxlog',
         'default_environment' => 'mysql',
         'mysql' => $connection,
+        'mysql_test' => $testConnection,
     ],
 ];
