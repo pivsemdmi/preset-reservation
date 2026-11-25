@@ -13,5 +13,11 @@
     },
     "config": {
         "sort-packages": true
-    }
+    },
+    "authors": [
+        {
+            "name": "Semen Pivovarkin",
+            "email": "pivsemdmi@gmail.com"
+        }
+    ]
 }
