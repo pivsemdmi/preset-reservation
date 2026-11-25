@@ -1,0 +1,10 @@
+parameters:
+    level: 10
+    paths:
+        - ../db
+        - ../public
+        - ../src
+        - phinx.php
+    scanDirectories:
+        - ../vendor/phalcon/ide-stubs/src
+    tmpDir: ../tests/_output/phpstan

@@ -10,9 +10,11 @@
         "robmorgan/phinx": "^0.16.12"
     },
     "require-dev": {
-        "phalcon/ide-stubs": "^5.23"
+        "phalcon/ide-stubs": "^5.23",
+        "phpstan/phpstan": "^2.3"
     },
     "scripts": {
+        "analyze": "phpstan analyse -c resources/phpstan.neon",
         "migrate": "phinx migrate -c resources/phinx.php"
     },
     "autoload": {

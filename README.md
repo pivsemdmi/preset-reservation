@@ -33,3 +33,11 @@ Start it again.
 ```sh
 docker compose up -d --wait
 ```
+
+## Tests
+
+After you start the app, run these commands.
+
+```sh
+docker compose exec app composer analyze
+```
