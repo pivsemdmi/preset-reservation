@@ -17,6 +17,8 @@ parameters:
         - ../public
         - ../src
         - phinx.php
+    reportPossiblyNonexistentConstantArrayOffset: true
+    reportPossiblyNonexistentGeneralArrayOffset: true
     scanDirectories:
         - ../vendor/phalcon/ide-stubs/src
     tmpDir: ../tests/_output/phpstan
