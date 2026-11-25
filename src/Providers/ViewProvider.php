@@ -9,10 +9,6 @@ use Phalcon\Di\ServiceProviderInterface;
 use Phalcon\Mvc\View;
 use Phalcon\Mvc\View\Engine\Volt;
 
-/**
- * The view, with the Volt engine. The views are in themes/default/, and Volt
- * writes the compiled views into var/cache/volt/.
- */
 final class ViewProvider implements ServiceProviderInterface
 {
     public function __construct(

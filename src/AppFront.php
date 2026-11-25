@@ -20,9 +20,6 @@ final class AppFront
     {
     }
 
-    /**
-     * The container with the services of the application.
-     */
     public function boot(): DiInterface
     {
         $container = new FactoryDefault();
@@ -34,10 +31,6 @@ final class AppFront
         return $container;
     }
 
-    /**
-     * Handles the request, and sends the response. The return value is the
-     * exit status of public/index.php.
-     */
     public function run(): int
     {
         $uri      = (string) ($_SERVER['REQUEST_URI'] ?? '/');
