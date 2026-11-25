@@ -1,4 +1,6 @@
 parameters:
+    checkTooWideThrowTypesInProtectedAndPublicMethods: true
+    checkUninitializedProperties: true
     exceptions:
         check:
             missingCheckedExceptionInThrows: true
