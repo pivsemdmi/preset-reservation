@@ -6,8 +6,6 @@ This project is a Phalcon scaffold for a preset catalog and reservation service.
 
 You need Docker and the Docker Compose plugin. Run the commands from the project root.
 
-For rootless Docker, set `UID=0` and `GID=0` in `.env` before you build.
-
 If `.env` is missing, copy `.env.example`.
 
 ```sh
