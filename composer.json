@@ -6,7 +6,11 @@
         "php": ">=8.5",
         "ext-pdo": "*",
         "ext-pdo_mysql": "*",
-        "ext-phalcon": "^5.23"
+        "ext-phalcon": "^5.23",
+        "robmorgan/phinx": "^0.16.12"
+    },
+    "scripts": {
+        "migrate": "phinx migrate -c resources/phinx.php"
     },
     "autoload": {
         "psr-4": {

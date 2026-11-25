@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+$connection = [
+    'adapter' => 'mysql',
+    'charset' => 'utf8mb4',
+];
+
+$configKeys = [
+    'name' => 'DB_NAME',
+    'host' => 'DB_HOST',
+    'port' => 'DB_PORT',
+    'user' => 'DB_USERNAME',
+    'pass' => 'DB_PASSWORD',
+];
+
+foreach ($configKeys as $key => $variable) {
+    $value = getenv($variable);
+    if ($value === false || $value === '') {
+        throw new RuntimeException("Set $variable before you run Phinx.");
+    }
+
+    $connection[$key] = $value;
+}
+
+$root = dirname(__DIR__);
+
+return [
+    'paths' => [
+        'migrations' => [
+            'Database\\Migrations' => $root . '/db/migrations',
+        ],
+        'seeds' => [
+            'Database\\Seeds' => $root . '/db/seeds',
+        ],
+    ],
+    'environments' => [
+        'default_migration_table' => 'phinxlog',
+        'default_environment' => 'mysql',
+        'mysql' => $connection,
+    ],
+];

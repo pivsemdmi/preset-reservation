@@ -14,7 +14,9 @@ cp .env.example .env
 
 ```sh
 docker compose build &&
+docker compose up -d --wait database &&
 docker compose run --rm --no-deps app composer install &&
+docker compose run --rm --no-deps app composer migrate &&
 docker compose up -d --wait
 ```
 
