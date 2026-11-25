@@ -34,8 +34,6 @@ services:
       MYSQL_USER: "${DB_USERNAME:?DB_USERNAME is required}"
       MYSQL_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD is required}"
       MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD is required}"
-    ports:
-      - "127.0.0.1:${DB_PUBLISHED_PORT:-3306}:3306"
     volumes:
       - database:/var/lib/mysql
     healthcheck:
