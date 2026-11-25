@@ -23,11 +23,11 @@ final class AppFront
 
     private static function getRequestUri(): string
     {
-        $uri = $_SERVER['REQUEST_URI'] ?? null;
-
-        if (is_null($uri)) {
-            return '/';
+        if (!array_key_exists('REQUEST_URI', $_SERVER)) {
+            throw new RuntimeException('REQUEST_URI is missing from $_SERVER');
         }
+
+        $uri = $_SERVER['REQUEST_URI'];
 
         if (!is_string($uri) || $uri === '') {
             throw new RuntimeException('REQUEST_URI must be a non-empty string');
