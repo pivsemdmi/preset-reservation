@@ -9,6 +9,9 @@
         "ext-phalcon": "^5.23",
         "robmorgan/phinx": "^0.16.12"
     },
+    "require-dev": {
+        "phalcon/ide-stubs": "^5.23"
+    },
     "scripts": {
         "migrate": "phinx migrate -c resources/phinx.php"
     },
