@@ -1,4 +1,14 @@
 parameters:
+    exceptions:
+        check:
+            missingCheckedExceptionInThrows: true
+            tooWideThrowType: true
+            throwTypeCovariance: true
+            tooWideImplicitThrowType: true
+        implicitThrows: false
+        uncheckedExceptionClasses:
+            - RuntimeException
+            - LogicException
     level: 10
     paths:
         - ../db
