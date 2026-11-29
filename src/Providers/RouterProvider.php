@@ -17,6 +17,11 @@ final class RouterProvider implements ServiceProviderInterface
         $di->setShared('router', function (): Router {
             $router = new Router(false);
             $router->addGet('/', ['controller' => 'index', 'action' => 'index']);
+            $router->addGet('/api/presets', [
+                'namespace'  => 'App\\Controllers\\Api',
+                'controller' => 'presets',
+                'action'     => 'index',
+            ]);
             $router->notFound(['controller' => 'index', 'action' => 'notFound']);
 
             return $router;
