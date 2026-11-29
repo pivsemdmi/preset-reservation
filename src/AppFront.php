@@ -15,18 +15,19 @@ use Phalcon\Http\ResponseInterface;
 use Phalcon\Mvc\Application;
 use RuntimeException;
 
-final class AppFront
+final readonly class AppFront
 {
-    private readonly Application $app;
+    private Application $app;
 
-    private readonly DiInterface $di;
+    private DiInterface $di;
 
-    public function __construct(private readonly string $projectRoot)
-    {
+    public function __construct(
+        private string $projectRoot,
+    ) {
         $this->di  = new FactoryDefault();
         $this->app = new Application($this->di);
 
-        $this->boot();
+        $this->registerProviders();
     }
 
     private static function getRequestUri(): string
@@ -42,13 +43,6 @@ final class AppFront
         }
 
         return $uri;
-    }
-
-    public function boot(): void
-    {
-        foreach ($this->providers() as $provider) {
-            $this->di->register($provider);
-        }
     }
 
     public function getApplication(): Application
@@ -79,5 +73,12 @@ final class AppFront
             new UrlProvider(),
             new ViewProvider($this->projectRoot . '/themes/default', $this->projectRoot . '/var/cache/volt'),
         ];
+    }
+
+    private function registerProviders(): void
+    {
+        foreach ($this->providers() as $provider) {
+            $this->di->register($provider);
+        }
     }
 }
