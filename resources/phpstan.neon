@@ -1,3 +1,7 @@
+includes:
+    - ../vendor/phpstan/phpstan-strict-rules/rules.neon
+    - ../vendor/shipmonk/phpstan-rules/rules.neon
+
 parameters:
     checkTooWideThrowTypesInProtectedAndPublicMethods: true
     checkUninitializedProperties: true
@@ -27,3 +31,55 @@ parameters:
     scanDirectories:
         - ../vendor/phalcon/ide-stubs/src
     tmpDir: ../tests/_output/phpstan
+
+    # Selected native parameters.
+    checkMissingCallableSignature: true
+    checkMissingOverrideMethodAttribute: true
+    reportAnyTypeWideningInVarTag: true
+    reportIgnoresWithoutComments: true
+
+    # Only selected extension rules. The strict-rules include also changes native defaults.
+    strictRules:
+        allRules: false
+        booleansInConditions: true
+        booleansInLoopConditions: true
+        disallowedEmpty: true
+        disallowedImplicitArrayCreation: true
+        disallowedLooseComparison: true
+        disallowedShortTernary: true
+        dynamicCallOnStaticMethod: true
+        noVariableVariables: true
+        numericOperandsInArithmeticOperators: true
+        overwriteVariablesWithLoop: true
+        strictArrayFilter: true
+        strictFunctionCalls: true
+        switchConditionsMatchingType: true
+        uselessCast: true
+
+    shipmonkRules:
+        enableAllRules: false
+        enforceClosureParamNativeTypehint:
+            enabled: true
+            allowMissingTypeWhenInferred: false
+        enforceEnumMatch:
+            enabled: true
+        enforceIteratorToArrayPreserveKeys:
+            enabled: true
+        enforceListReturn:
+            enabled: true
+        enforceNativeReturnTypehint:
+            enabled: true
+        forbidMatchDefaultArmForEnums:
+            enabled: true
+        forbidPhpDocNullabilityMismatchWithNativeTypehint:
+            enabled: true
+        forbidProtectedEnumMethod:
+            enabled: true
+        forbidUnsafeArrayKey:
+            enabled: true
+        forbidUnusedException:
+            enabled: true
+        forbidUselessNullableReturn:
+            enabled: true
+        requirePreviousExceptionPass:
+            enabled: true
