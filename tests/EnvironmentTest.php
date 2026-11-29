@@ -16,4 +16,10 @@ final class EnvironmentTest extends AbstractFunctionalTestCase
         $this->dispatch('/');
         $this->assertResponseContentContains('<h1>preset-reservation</h1>');
     }
+
+    public function testNotFoundAction(): void
+    {
+        $this->dispatch('/not-found-666');
+        $this->assertResponseCode(404);
+    }
 }

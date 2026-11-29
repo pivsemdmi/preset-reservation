@@ -11,4 +11,10 @@ final class IndexController extends Controller
     public function indexAction(): void
     {
     }
+
+    public function notFoundAction(): void
+    {
+        $this->view->disable();
+        $this->response->setStatusCode(404);
+    }
 }
