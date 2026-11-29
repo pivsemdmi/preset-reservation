@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Traits;
 
-use App\AppFront;
-use Phalcon\Mvc\Application;
+use App\Application;
+use Phalcon\Mvc\Application as MvcApplication;
 
 trait ApplicationFactoryTrait
 {
     /**
-     * @return callable(): Application
+     * @return callable(): MvcApplication
      */
     protected function appFactory(): callable
     {
-        return static function (): Application {
+        return static function (): MvcApplication {
             $root = dirname(__DIR__, 2);
 
-            return new AppFront($root)->getApplication();
+            return new Application($root)->getApplication();
         };
     }
 }

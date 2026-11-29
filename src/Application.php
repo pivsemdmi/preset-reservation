@@ -12,12 +12,12 @@ use Phalcon\Di\DiInterface;
 use Phalcon\Di\FactoryDefault;
 use Phalcon\Di\ServiceProviderInterface;
 use Phalcon\Http\ResponseInterface;
-use Phalcon\Mvc\Application;
+use Phalcon\Mvc\Application as MvcApplication;
 use RuntimeException;
 
-final readonly class AppFront
+final readonly class Application
 {
-    private Application $app;
+    private MvcApplication $app;
 
     private DiInterface $di;
 
@@ -25,7 +25,7 @@ final readonly class AppFront
         private string $projectRoot,
     ) {
         $this->di  = new FactoryDefault();
-        $this->app = new Application($this->di);
+        $this->app = new MvcApplication($this->di);
 
         $this->registerProviders();
     }
@@ -45,7 +45,7 @@ final readonly class AppFront
         return $uri;
     }
 
-    public function getApplication(): Application
+    public function getApplication(): MvcApplication
     {
         return $this->app;
     }
