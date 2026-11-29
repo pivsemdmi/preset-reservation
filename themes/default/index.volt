@@ -6,5 +6,6 @@
 </head>
 <body>
 {{ content() }}
+<script src="/assets/vue.global.prod.js" defer></script>
 </body>
 </html>

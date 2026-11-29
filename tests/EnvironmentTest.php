@@ -15,6 +15,7 @@ final class EnvironmentTest extends AbstractFunctionalTestCase
     {
         $this->dispatch('/');
         $this->assertResponseContentContains('<h1>preset-reservation</h1>');
+        $this->assertResponseContentContains('<script src="/assets/vue.global.prod.js" defer></script>');
     }
 
     public function testNotFoundAction(): void
