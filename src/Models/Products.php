@@ -15,4 +15,8 @@ use Phalcon\Mvc\Model;
  */
 final class Products extends Model
 {
+    public function initialize(): void
+    {
+        $this->belongsTo('preset_id', Presets::class, 'id', ['alias' => 'preset']);
+    }
 }

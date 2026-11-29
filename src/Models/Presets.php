@@ -17,4 +17,8 @@ use Phalcon\Mvc\Model;
  */
 final class Presets extends Model
 {
+    public function initialize(): void
+    {
+        $this->hasMany('id', Products::class, 'preset_id', ['alias' => 'products']);
+    }
 }
