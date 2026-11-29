@@ -14,8 +14,12 @@
         "phalcon/code-quality": "^1.0",
         "phalcon/ide-stubs": "^5.23",
         "phalcon/talon": "^1.0",
+        "phpcsstandards/phpcsextra": "1.5.1",
         "phpstan/phpstan": "^2.3",
-        "phpunit/phpunit": "^13"
+        "phpstan/phpstan-strict-rules": "2.1.2",
+        "phpunit/phpunit": "^13",
+        "shipmonk/phpstan-rules": "4.4.1",
+        "slevomat/coding-standard": "8.32.0"
     },
     "scripts": {
         "analyze": "phpstan analyse -c resources/phpstan.neon",
