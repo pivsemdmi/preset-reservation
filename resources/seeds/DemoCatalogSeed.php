@@ -12,36 +12,145 @@ final class DemoCatalogSeed extends AbstractSeed
     public function run(): void
     {
         $catalog = [
-            ['Everyday Set', 'available', 2, 10_000, 12_000],
-            ['Coffee Pair', 'available', 2, 7_000, 6_500],
-            ['Desk Bundle', 'available', 3, 19_000, 18_000],
-            ['Travel Kit', 'reserved', 2, 22_000, 24_000],
-            ['Reading Set', 'reserved', 1, 8_500, 9_000],
-            ['Garden Pack', 'available', 2, 7_000, 15_000],
-            ['Painting Pack', 'available', 3, 15_500, 21_000],
-            ['Baking Set', 'reserved', 2, 5_800, 11_000],
-            ['Camping Kit', 'available', 3, 13_000, 32_000],
-            ['Tea Set', 'available', 2, 8_500, 14_000],
-            ['Fitness Pack', 'reserved', 2, 15_500, 27_000],
-            ['Photo Kit', 'available', 3, 30_000, 45_000],
+            [
+                'name'     => 'Everyday Set',
+                'status'   => 'available',
+                'price'    => 12_000,
+                'products' => [
+                    ['name' => 'Cotton Towel', 'price' => 6_000],
+                    ['name' => 'Ceramic Mug', 'price' => 4_000],
+                ],
+            ],
+            [
+                'name'     => 'Coffee Pair',
+                'status'   => 'available',
+                'price'    => 6_500,
+                'products' => [
+                    ['name' => 'Coffee Beans', 'price' => 4_500],
+                    ['name' => 'Hand Grinder', 'price' => 2_500],
+                ],
+            ],
+            [
+                'name'     => 'Desk Bundle',
+                'status'   => 'available',
+                'price'    => 18_000,
+                'products' => [
+                    ['name' => 'Desk Lamp', 'price' => 9_000],
+                    ['name' => 'Notebook', 'price' => 4_500],
+                    ['name' => 'Pen Set', 'price' => 5_500],
+                ],
+            ],
+            [
+                'name'     => 'Travel Kit',
+                'status'   => 'reserved',
+                'price'    => 24_000,
+                'products' => [
+                    ['name' => 'Carry-on Bag', 'price' => 15_000],
+                    ['name' => 'Travel Bottle', 'price' => 7_000],
+                ],
+            ],
+            [
+                'name'     => 'Reading Set',
+                'status'   => 'reserved',
+                'price'    => 9_000,
+                'products' => [
+                    ['name' => 'Hardcover Novel', 'price' => 8_500],
+                ],
+            ],
+            [
+                'name'     => 'Garden Pack',
+                'status'   => 'available',
+                'price'    => 15_000,
+                'products' => [
+                    ['name' => 'Hand Trowel', 'price' => 3_500],
+                    ['name' => 'Pruning Shears', 'price' => 3_500],
+                ],
+            ],
+            [
+                'name'     => 'Painting Pack',
+                'status'   => 'available',
+                'price'    => 21_000,
+                'products' => [
+                    ['name' => 'Canvas', 'price' => 5_000],
+                    ['name' => 'Brush Set', 'price' => 6_500],
+                    ['name' => 'Paint Tubes', 'price' => 4_000],
+                ],
+            ],
+            [
+                'name'     => 'Baking Set',
+                'status'   => 'reserved',
+                'price'    => 11_000,
+                'products' => [
+                    ['name' => 'Rolling Pin', 'price' => 2_800],
+                    ['name' => 'Measuring Cups', 'price' => 3_000],
+                ],
+            ],
+            [
+                'name'     => 'Camping Kit',
+                'status'   => 'available',
+                'price'    => 32_000,
+                'products' => [
+                    ['name' => 'Tent', 'price' => 6_000],
+                    ['name' => 'Sleeping Bag', 'price' => 4_000],
+                    ['name' => 'Lantern', 'price' => 3_000],
+                ],
+            ],
+            [
+                'name'     => 'Tea Set',
+                'status'   => 'available',
+                'price'    => 14_000,
+                'products' => [
+                    ['name' => 'Ceramic Teapot', 'price' => 5_000],
+                    ['name' => 'Tea Tin', 'price' => 3_500],
+                ],
+            ],
+            [
+                'name'     => 'Fitness Pack',
+                'status'   => 'reserved',
+                'price'    => 27_000,
+                'products' => [
+                    ['name' => 'Yoga Mat', 'price' => 8_500],
+                    ['name' => 'Resistance Bands', 'price' => 7_000],
+                ],
+            ],
+            [
+                'name'     => 'Photo Kit',
+                'status'   => 'available',
+                'price'    => 45_000,
+                'products' => [
+                    ['name' => 'Tripod', 'price' => 12_000],
+                    ['name' => 'Camera Bag', 'price' => 10_000],
+                    ['name' => 'Memory Card', 'price' => 8_000],
+                ],
+            ],
         ];
 
         $presets  = [];
+        $products = [];
         $presetId = 0;
 
-        foreach ($catalog as [$name, $status, $productCount, $totalPrice, $price]) {
+        foreach ($catalog as $preset) {
             $presetId++;
             $presets[] = [
                 'id'            => $presetId,
-                'name'          => $name,
-                'status'        => $status,
-                'product_count' => $productCount,
-                'total_price'   => $totalPrice,
-                'price'         => $price,
+                'name'          => $preset['name'],
+                'status'        => $preset['status'],
+                'product_count' => count($preset['products']),
+                'total_price'   => array_sum(array_column($preset['products'], 'price')),
+                'price'         => $preset['price'],
             ];
+
+            foreach ($preset['products'] as $product) {
+                $products[] = [
+                    'name'      => $product['name'],
+                    'price'     => $product['price'],
+                    'preset_id' => $presetId,
+                ];
+            }
         }
 
         $this->table('presets')->insert($presets)->saveData();
+        $this->table('products')->insert($products)->saveData();
         $this->getOutput()->writeln('Demo catalog seeded.');
     }
 }
