@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Input\Converter;
 
-use Attribute;
 use CuyZ\Valinor\Mapper\AsConverter;
 
-#[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
+#[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::TARGET_PARAMETER)]
 #[AsConverter]
 final class MapQueryInteger
 {

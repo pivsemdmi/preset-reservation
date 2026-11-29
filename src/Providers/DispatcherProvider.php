@@ -10,6 +10,7 @@ use Phalcon\Mvc\Dispatcher;
 
 final class DispatcherProvider implements ServiceProviderInterface
 {
+    #[\Override]
     public function register(DiInterface $di): void
     {
         // Not a static closure: the container binds each closure to itself,

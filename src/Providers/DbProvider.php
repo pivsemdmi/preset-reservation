@@ -10,6 +10,7 @@ use Phalcon\Di\ServiceProviderInterface;
 
 final class DbProvider implements ServiceProviderInterface
 {
+    #[\Override]
     public function register(DiInterface $di): void
     {
         $config = [

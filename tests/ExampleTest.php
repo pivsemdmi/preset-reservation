@@ -10,6 +10,6 @@ final class ExampleTest extends AbstractUnitTestCase
 {
     public function testBasicTest(): void
     {
-        $this->assertSame(4, 2 + 2);
+        self::assertSame(4, 2 + 2);
     }
 }

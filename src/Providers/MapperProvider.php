@@ -18,6 +18,7 @@ final readonly class MapperProvider implements ServiceProviderInterface
     ) {
     }
 
+    #[\Override]
     public function register(DiInterface $di): void
     {
         $cacheDir = $this->projectRoot . '/var/cache/valinor';

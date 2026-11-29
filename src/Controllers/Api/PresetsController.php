@@ -11,7 +11,7 @@ use App\Models\Presets;
 use CuyZ\Valinor\Mapper\MappingError;
 use Phalcon\Http\ResponseInterface;
 
-final class PresetsController extends BaseApiController
+final class PresetsController extends AbstractApiController
 {
     public function indexAction(): ResponseInterface
     {
@@ -33,7 +33,7 @@ final class PresetsController extends BaseApiController
                 'price',
             ],
             'order'   => sprintf(
-                "%s %s, id %s",
+                '%s %s, id %s',
                 $query->sort,
                 strtoupper($query->direction),
                 strtoupper($query->direction),

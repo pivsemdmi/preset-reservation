@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Exceptions\Controllers;
 
-use RuntimeException;
-
-final class InvalidRequestData extends RuntimeException
+final class InvalidRequestData extends \RuntimeException
 {
     private function __construct(string $message)
     {

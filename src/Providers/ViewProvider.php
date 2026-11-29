@@ -16,6 +16,7 @@ final readonly class ViewProvider implements ServiceProviderInterface
     ) {
     }
 
+    #[\Override]
     public function register(DiInterface $di): void
     {
         $viewsDir = $this->projectRoot . '/themes/default/';

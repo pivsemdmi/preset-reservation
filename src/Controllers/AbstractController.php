@@ -15,7 +15,7 @@ use Phalcon\Paginator\Adapter\Model as ModelPaginator;
 /**
  * @property TreeMapper $mapper
  */
-abstract class BaseController extends Controller
+abstract class AbstractController extends Controller
 {
     /**
      * @return list<array<string, mixed>>

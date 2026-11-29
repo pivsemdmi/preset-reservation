@@ -15,7 +15,6 @@ use Phalcon\Di\FactoryDefault;
 use Phalcon\Di\ServiceProviderInterface;
 use Phalcon\Http\ResponseInterface;
 use Phalcon\Mvc\Application as MvcApplication;
-use RuntimeException;
 
 final readonly class Application
 {
@@ -30,21 +29,6 @@ final readonly class Application
         $this->app = new MvcApplication($this->di);
 
         $this->registerProviders();
-    }
-
-    private static function getRequestUri(): string
-    {
-        if (!array_key_exists('REQUEST_URI', $_SERVER)) {
-            throw new RuntimeException('REQUEST_URI is missing from $_SERVER');
-        }
-
-        $uri = $_SERVER['REQUEST_URI'];
-
-        if (!is_string($uri) || $uri === '') {
-            throw new RuntimeException('REQUEST_URI must be a non-empty string');
-        }
-
-        return $uri;
     }
 
     public function getApplication(): MvcApplication
@@ -62,6 +46,21 @@ final readonly class Application
         }
 
         return 0;
+    }
+
+    private static function getRequestUri(): string
+    {
+        if (!array_key_exists('REQUEST_URI', $_SERVER)) {
+            throw new \RuntimeException('REQUEST_URI is missing from $_SERVER');
+        }
+
+        $uri = $_SERVER['REQUEST_URI'];
+
+        if (!is_string($uri) || $uri === '') {
+            throw new \RuntimeException('REQUEST_URI must be a non-empty string');
+        }
+
+        return $uri;
     }
 
     /**

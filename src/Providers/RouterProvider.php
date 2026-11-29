@@ -10,6 +10,7 @@ use Phalcon\Mvc\Router;
 
 final class RouterProvider implements ServiceProviderInterface
 {
+    #[\Override]
     public function register(DiInterface $di): void
     {
         // Not a static closure: the container binds each closure to itself,

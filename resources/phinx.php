@@ -17,6 +17,7 @@ $configKeys = [
 
 foreach ($configKeys as $key => $variable) {
     $value = getenv($variable);
+
     if ($value === false || $value === '') {
         throw new RuntimeException("Set $variable before you run Phinx.");
     }

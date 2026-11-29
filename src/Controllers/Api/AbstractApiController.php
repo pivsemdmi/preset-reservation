@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Controllers\Api;
 
-use App\Controllers\BaseController;
+use App\Controllers\AbstractController;
 use App\Exceptions\Controllers\InvalidRequestData;
 use CuyZ\Valinor\Mapper\MappingError;
 use Phalcon\Http\ResponseInterface;
 
-abstract class BaseApiController extends BaseController
+abstract class AbstractApiController extends AbstractController
 {
     protected function invalidRequestData(): ResponseInterface
     {
@@ -42,6 +42,7 @@ abstract class BaseApiController extends BaseController
     {
         /** @var array<string, list<string>> $errors */
         $errors = [];
+
         foreach ($error->messages()->errors() as $message) {
             $errors[$message->path()][] = (string) $message;
         }
