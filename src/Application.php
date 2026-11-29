@@ -72,7 +72,7 @@ final readonly class Application
         return [
             new DbProvider(),
             new DispatcherProvider(),
-            new MapperProvider(),
+            new MapperProvider($this->projectRoot),
             new RouterProvider(),
             new UrlProvider(),
             new ViewProvider($this->projectRoot),
