@@ -1,15 +1,26 @@
 Vue.createApp({
     compilerOptions: { delimiters: ['[[', ']]'] },
     data() {
-        return { presets: [] };
+        return {
+            presets: [],
+            requestId: 0,
+        };
     },
     mounted() {
         this.fetchResponse();
     },
     methods: {
         async fetchResponse() {
+            const requestId = ++this.requestId;
+
             const response = await fetch('/api/presets');
+
             const payload = await response.json();
+
+            // Keep a slow response from overwriting the latest catalog results.
+            if (requestId !== this.requestId) {
+                return;
+            }
 
             this.presets = payload.data;
         },
