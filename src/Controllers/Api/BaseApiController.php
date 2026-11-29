@@ -5,16 +5,66 @@ declare(strict_types=1);
 namespace App\Controllers\Api;
 
 use App\Controllers\BaseController;
+use App\Exceptions\Controllers\InvalidRequestData;
+use CuyZ\Valinor\Mapper\MappingError;
 use Phalcon\Http\ResponseInterface;
 
 abstract class BaseApiController extends BaseController
 {
+    protected function invalidRequestData(): ResponseInterface
+    {
+        return $this->json(422, [
+            'error' => ['code' => 'INVALID_REQUEST_STRUCTURE'],
+        ]);
+    }
+
+    /**
+     * @template T of object
+     * @param  class-string<T>    $signature
+     * @return T
+     * @throws InvalidRequestData
+     * @throws MappingError
+     */
+    protected function mapInput(string $signature): object
+    {
+        $input = $this->request->isGet()
+            ? $this->request->getQuery()
+            : $this->request->getJsonRawBody(associative: true);
+
+        if (!is_array($input)) {
+            throw InvalidRequestData::unexpectedStructure();
+        }
+
+        return $this->mapper->map($signature, $input);
+    }
+
+    protected function mappingFailed(MappingError $error): ResponseInterface
+    {
+        /** @var array<string, list<string>> $errors */
+        $errors = [];
+        foreach ($error->messages()->errors() as $message) {
+            $errors[$message->path()][] = (string) $message;
+        }
+
+        return $this->json(422, [
+            'error'  => ['code' => 'VALIDATION_FAILED'],
+            'errors' => (object) $errors,
+        ]);
+    }
+
     /**
      * @param array<string, mixed> $content
      */
     protected function ok(array $content): ResponseInterface
     {
         return $this->json(200, $content);
+    }
+
+    protected function pageOutOfRange(): ResponseInterface
+    {
+        return $this->json(422, [
+            'error' => ['code' => 'PAGE_OUT_OF_RANGE'],
+        ]);
     }
 
     /**
