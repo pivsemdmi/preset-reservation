@@ -4,6 +4,7 @@ Vue.createApp({
         return {
             presets: [],
             meta: { page: 1, per_page: 10, total: 0, total_pages: 0 },
+            status: '',
             requestId: 0,
             error: '',
         };
@@ -21,6 +22,10 @@ Vue.createApp({
                     page,
                     per_page: this.meta.per_page,
                 });
+
+                if (this.status) {
+                    query.set('status', this.status);
+                }
 
                 const response = await fetch(`/api/presets?${query}`);
 

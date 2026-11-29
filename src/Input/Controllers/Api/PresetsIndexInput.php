@@ -10,8 +10,9 @@ use CuyZ\Valinor\Mapper\Configurator\MapFromKey;
 final readonly class PresetsIndexInput
 {
     /**
-     * @param positive-int $page
-     * @param int<1, 10>   $perPage
+     * @param positive-int                $page
+     * @param int<1, 10>                  $perPage
+     * @param 'available'|'reserved'|null $status
      */
     public function __construct(
         #[MapQueryInteger]
@@ -19,6 +20,7 @@ final readonly class PresetsIndexInput
         #[MapFromKey('per_page')]
         #[MapQueryInteger]
         public int $perPage = 10,
+        public ?string $status = null,
     ) {
     }
 }

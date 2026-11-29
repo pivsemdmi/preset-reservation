@@ -1,6 +1,13 @@
 <main id="app" v-cloak>
     <h1>Preset catalog</h1>
 
+    <label for="status">Status</label>
+    <select id="status" v-model="status" @change="fetchResponse(1)">
+        <option value="">All</option>
+        <option value="available">Available</option>
+        <option value="reserved">Reserved</option>
+    </select>
+
     <p v-if="error" role="alert">[[ error ]]</p>
     <p v-if="presets.length === 0">No presets found.</p>
 

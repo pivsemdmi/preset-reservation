@@ -35,6 +35,13 @@ final class PresetsController extends BaseApiController
             'order'   => 'id ASC',
         ];
 
+        if ($query->status !== null) {
+            $parameters += [
+                'conditions' => 'status = :status:',
+                'bind'       => ['status' => $query->status],
+            ];
+        }
+
         try {
             $paginate = $this->paginateModel([
                 'model'      => Presets::class,
