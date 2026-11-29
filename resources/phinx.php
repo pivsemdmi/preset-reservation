@@ -37,10 +37,10 @@ $root = dirname(__DIR__);
 return [
     'paths' => [
         'migrations' => [
-            'Database\\Migrations' => $root . '/db/migrations',
+            'Database\\Migrations' => $root . '/resources/migrations',
         ],
         'seeds' => [
-            'Database\\Seeds' => $root . '/db/seeds',
+            'Database\\Seeds' => $root . '/resources/seeds',
         ],
     ],
     'environments' => [

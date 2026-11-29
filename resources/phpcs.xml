@@ -5,10 +5,11 @@
 
     <rule ref="Phalcon"/>
 
-    <file>../db</file>
     <file>../public</file>
     <file>../src</file>
     <file>../tests</file>
+    <file>migrations</file>
+    <file>seeds</file>
     <file>phinx.php</file>
 
     <exclude-pattern>../tests/_output/*</exclude-pattern>

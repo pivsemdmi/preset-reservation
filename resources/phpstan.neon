@@ -16,10 +16,11 @@ parameters:
             - ../tests/_output
     level: 10
     paths:
-        - ../db
         - ../public
         - ../src
         - ../tests
+        - migrations
+        - seeds
         - phinx.php
     reportPossiblyNonexistentConstantArrayOffset: true
     reportPossiblyNonexistentGeneralArrayOffset: true

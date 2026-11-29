@@ -8,8 +8,9 @@ $root = dirname(__DIR__);
 
 return ConfigFactory::create(
     [
-        $root . '/db',
         $root . '/public',
+        $root . '/resources/migrations',
+        $root . '/resources/seeds',
         $root . '/src',
         $root . '/tests',
     ],
