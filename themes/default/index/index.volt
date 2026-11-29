@@ -1,6 +1,7 @@
 <main id="app" v-cloak>
     <h1>Preset catalog</h1>
 
+    <p v-if="error" role="alert">[[ error ]]</p>
     <p v-if="presets.length === 0">No presets found.</p>
 
     <table v-else>

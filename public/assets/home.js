@@ -4,6 +4,7 @@ Vue.createApp({
         return {
             presets: [],
             requestId: 0,
+            error: '',
         };
     },
     mounted() {
@@ -12,17 +13,28 @@ Vue.createApp({
     methods: {
         async fetchResponse() {
             const requestId = ++this.requestId;
+            this.error = '';
 
-            const response = await fetch('/api/presets');
+            try {
+                const response = await fetch('/api/presets');
 
-            const payload = await response.json();
+                if (!response.ok) {
+                    throw new Error('Preset request failed.');
+                }
 
-            // Keep a slow response from overwriting the latest catalog results.
-            if (requestId !== this.requestId) {
-                return;
+                const payload = await response.json();
+
+                // Keep a slow response from overwriting the latest catalog results.
+                if (requestId !== this.requestId) {
+                    return;
+                }
+
+                this.presets = payload.data;
+            } catch {
+                if (requestId === this.requestId) {
+                    this.error = 'Could not load presets.';
+                }
             }
-
-            this.presets = payload.data;
         },
         formatPrice(kopecks) {
             const price = BigInt(kopecks);
