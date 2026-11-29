@@ -17,8 +17,16 @@ use RuntimeException;
 
 final class AppFront
 {
+    private readonly Application $app;
+
+    private readonly DiInterface $di;
+
     public function __construct(private readonly string $projectRoot)
     {
+        $this->di  = new FactoryDefault();
+        $this->app = new Application($this->di);
+
+        $this->boot();
     }
 
     private static function getRequestUri(): string
@@ -36,21 +44,22 @@ final class AppFront
         return $uri;
     }
 
-    public function boot(): DiInterface
+    public function boot(): void
     {
-        $container = new FactoryDefault();
-
         foreach ($this->providers() as $provider) {
-            $container->register($provider);
+            $this->di->register($provider);
         }
+    }
 
-        return $container;
+    public function getApplication(): Application
+    {
+        return $this->app;
     }
 
     public function run(): int
     {
         $uri      = self::getRequestUri();
-        $response = (new Application($this->boot()))->handle($uri);
+        $response = $this->app->handle($uri);
 
         if ($response instanceof ResponseInterface) {
             $response->send();

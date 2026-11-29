@@ -17,7 +17,7 @@ trait ApplicationFactoryTrait
         return static function (): Application {
             $root = dirname(__DIR__, 2);
 
-            return new Application(new AppFront($root)->boot());
+            return new AppFront($root)->getApplication();
         };
     }
 }
