@@ -24,4 +24,10 @@
             </tr>
         </tbody>
     </table>
+
+    <nav v-if="meta.total > 0" aria-label="Preset pages">
+        <button type="button" :disabled="meta.page <= 1" @click="fetchResponse(meta.page - 1)">Previous</button>
+        <span>Page [[ meta.page ]] of [[ meta.total_pages ]]</span>
+        <button type="button" :disabled="meta.page >= meta.total_pages" @click="fetchResponse(meta.page + 1)">Next</button>
+    </nav>
 </main>
