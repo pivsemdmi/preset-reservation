@@ -22,6 +22,12 @@ docker compose up -d --wait
 
 Open <http://localhost:8080>.
 
+Load demo data.
+
+```sh
+docker compose exec app composer seed
+```
+
 Stop the project.
 
 ```sh

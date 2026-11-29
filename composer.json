@@ -33,6 +33,7 @@
         ],
         "migrate": "phinx migrate -c resources/phinx.php",
         "migrate:test": "phinx migrate -c resources/phinx.php --environment=mysql_test @no_additional_args",
+        "seed": "phinx seed:run -c resources/phinx.php",
         "test": "talon run"
     },
     "autoload": {
