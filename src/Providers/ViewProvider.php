@@ -9,27 +9,26 @@ use Phalcon\Di\ServiceProviderInterface;
 use Phalcon\Mvc\View;
 use Phalcon\Mvc\View\Engine\Volt;
 
-final class ViewProvider implements ServiceProviderInterface
+final readonly class ViewProvider implements ServiceProviderInterface
 {
     public function __construct(
-        private readonly string $viewsDir,
-        private readonly string $cacheDir,
+        private string $projectRoot,
     ) {
     }
 
     public function register(DiInterface $di): void
     {
-        $viewsDir = $this->viewsDir;
-        $cacheDir = $this->cacheDir;
+        $viewsDir = $this->projectRoot . '/themes/default/';
+        $cacheDir = $this->projectRoot . '/var/cache/volt/';
 
         // Phalcon binds both factories to the container.
         $di->setShared('view', function () use ($di, $viewsDir, $cacheDir): View {
             $view = new View();
-            $view->setViewsDir($viewsDir . '/');
+            $view->setViewsDir($viewsDir);
             $view->registerEngines([
                 '.volt' => function (View $view) use ($di, $cacheDir): Volt {
                     $volt = new Volt($view, $di);
-                    $volt->setOptions(['path' => $cacheDir . '/', 'separator' => '_']);
+                    $volt->setOptions(['path' => $cacheDir, 'separator' => '_']);
 
                     return $volt;
                 },

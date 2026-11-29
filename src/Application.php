@@ -71,7 +71,7 @@ final readonly class Application
             new DbProvider(),
             new DispatcherProvider(),
             new UrlProvider(),
-            new ViewProvider($this->projectRoot . '/themes/default', $this->projectRoot . '/var/cache/volt'),
+            new ViewProvider($this->projectRoot),
         ];
     }
 
