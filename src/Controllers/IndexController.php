@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use Phalcon\Mvc\Controller;
-
-final class IndexController extends Controller
+final class IndexController extends BaseController
 {
     public function indexAction(): void
     {
