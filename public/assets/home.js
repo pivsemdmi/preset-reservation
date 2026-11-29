@@ -5,6 +5,8 @@ Vue.createApp({
             presets: [],
             meta: { page: 1, per_page: 10, total: 0, total_pages: 0 },
             status: '',
+            sort: 'total_price',
+            direction: 'asc',
             requestId: 0,
             error: '',
         };
@@ -21,6 +23,8 @@ Vue.createApp({
                 const query = new URLSearchParams({
                     page,
                     per_page: this.meta.per_page,
+                    sort: this.sort,
+                    direction: this.direction,
                 });
 
                 if (this.status) {

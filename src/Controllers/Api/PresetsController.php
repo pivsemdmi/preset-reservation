@@ -32,7 +32,12 @@ final class PresetsController extends BaseApiController
                 'total_price',
                 'price',
             ],
-            'order'   => 'id ASC',
+            'order'   => sprintf(
+                "%s %s, id %s",
+                $query->sort,
+                strtoupper($query->direction),
+                strtoupper($query->direction),
+            ),
         ];
 
         if ($query->status !== null) {
