@@ -7,9 +7,14 @@ namespace App\Providers;
 use Phalcon\Di\DiInterface;
 use Phalcon\Di\ServiceProviderInterface;
 use Phalcon\Mvc\Router;
+use Phalcon\Mvc\Router\Group;
 
 final class RouterProvider implements ServiceProviderInterface
 {
+    public const string API_NAMESPACE = 'App\\Controllers\\Api';
+
+    public const string WEB_NAMESPACE = 'App\\Controllers';
+
     #[\Override]
     public function register(DiInterface $di): void
     {
@@ -17,15 +22,42 @@ final class RouterProvider implements ServiceProviderInterface
         // and a static closure gives a warning there.
         $di->setShared('router', function (): Router {
             $router = new Router(false);
-            $router->addGet('/', ['controller' => 'index', 'action' => 'index']);
-            $router->addGet('/api/presets', [
-                'namespace'  => 'App\\Controllers\\Api',
-                'controller' => 'presets',
-                'action'     => 'index',
+            $router->notFound([
+                'namespace'  => RouterProvider::WEB_NAMESPACE,
+                'controller' => 'index',
+                'action'     => 'notFound',
             ]);
-            $router->notFound(['controller' => 'index', 'action' => 'notFound']);
+
+            $web = new Group([
+                'namespace' => RouterProvider::WEB_NAMESPACE,
+            ]);
+            self::registerWebRoutes($web);
+            $router->mount($web);
+
+            $api = new Group([
+                'namespace' => RouterProvider::API_NAMESPACE,
+            ]);
+            $api->setPrefix('/api');
+            self::registerApiRoutes($api);
+            $router->mount($api);
 
             return $router;
         });
+    }
+
+    private static function registerApiRoutes(Group $api): void
+    {
+        $api->addGet('/presets', [
+            'controller' => 'presets',
+            'action'     => 'index',
+        ]);
+    }
+
+    private static function registerWebRoutes(Group $web): void
+    {
+        $web->addGet('/', [
+            'controller' => 'index',
+            'action'     => 'index',
+        ]);
     }
 }

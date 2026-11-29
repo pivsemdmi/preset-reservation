@@ -17,7 +17,6 @@ final class DispatcherProvider implements ServiceProviderInterface
         // and a static closure gives a warning there.
         $di->setShared('dispatcher', function (): Dispatcher {
             $dispatcher = new Dispatcher();
-            $dispatcher->setDefaultNamespace('App\Controllers');
 
             return $dispatcher;
         });
