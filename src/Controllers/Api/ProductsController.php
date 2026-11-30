@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers\Api;
+
+use App\Exceptions\Controllers\InvalidRequestData;
+use App\Exceptions\Controllers\PageOutOfRange;
+use App\Input\Controllers\Api\ProductsIndexInput;
+use App\Models\Products;
+use CuyZ\Valinor\Mapper\MappingError;
+use Phalcon\Http\ResponseInterface;
+
+final class ProductsController extends AbstractApiController
+{
+    public function indexAction(): ResponseInterface
+    {
+        try {
+            $query = $this->mapInput(ProductsIndexInput::class);
+        } catch (InvalidRequestData) {
+            return $this->invalidRequestData();
+        } catch (MappingError $error) {
+            return $this->mappingFailed($error);
+        }
+
+        try {
+            $paginate = $this->paginateModel([
+                'model'      => Products::class,
+                'page'       => $query->page,
+                'limit'      => $query->perPage,
+                'parameters' => [
+                    'columns' => ['id', 'name', 'price', 'preset_id'],
+                    'order'   => 'id ASC',
+                ],
+            ]);
+        } catch (PageOutOfRange) {
+            return $this->pageOutOfRange();
+        }
+
+        return $this->ok([
+            'data' => $this->extractPaginateItems($paginate),
+            'meta' => [
+                'page'        => $query->page,
+                'per_page'    => $query->perPage,
+                'total'       => $paginate->getTotalItems(),
+                'total_pages' => $paginate->getLast(),
+            ],
+        ]);
+    }
+}

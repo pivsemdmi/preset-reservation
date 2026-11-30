@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Input\Controllers\Api;
+
+use App\Input\Converter\MapQueryInteger;
+use CuyZ\Valinor\Mapper\Configurator\MapFromKey;
+
+final readonly class ProductsIndexInput
+{
+    /**
+     * @param positive-int $page
+     * @param int<1, 10>   $perPage
+     */
+    public function __construct(
+        #[MapQueryInteger]
+        public int $page = 1,
+        #[MapFromKey('per_page')]
+        #[MapQueryInteger]
+        public int $perPage = 10,
+    ) {
+    }
+}
