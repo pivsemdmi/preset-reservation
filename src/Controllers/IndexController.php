@@ -21,4 +21,8 @@ final class IndexController extends AbstractController
         $this->view->disable();
         $this->response->setStatusCode(404);
     }
+
+    public function productsAction(): void
+    {
+    }
 }

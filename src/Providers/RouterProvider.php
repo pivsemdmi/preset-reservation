@@ -103,5 +103,10 @@ final class RouterProvider implements ServiceProviderInterface
             'controller' => 'index',
             'action'     => 'index',
         ]);
+
+        $web->addGet('/products', [
+            'controller' => 'index',
+            'action'     => 'products',
+        ]);
     }
 }
