@@ -73,6 +73,17 @@ final class RouterProvider implements ServiceProviderInterface
             'controller' => 'presets',
             'action'     => 'show',
         ]);
+
+        $presetReservePath = $presetDetailPath . '/reserve';
+        $api->add($presetReservePath, [
+            'controller' => 'index',
+            'action'     => 'methodNotAllowed',
+            'allow'      => 'POST',
+        ]);
+        $api->addPost($presetReservePath, [
+            'controller' => 'presets',
+            'action'     => 'reserve',
+        ]);
     }
 
     private static function registerWebRoutes(Group $web): void

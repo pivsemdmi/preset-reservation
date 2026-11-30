@@ -11,6 +11,13 @@ use Phalcon\Http\ResponseInterface;
 
 abstract class AbstractApiController extends AbstractController
 {
+    protected function conflict(string $code): ResponseInterface
+    {
+        return $this->json(409, [
+            'error' => ['code' => $code],
+        ]);
+    }
+
     protected function internalError(): ResponseInterface
     {
         return $this->json(500, [

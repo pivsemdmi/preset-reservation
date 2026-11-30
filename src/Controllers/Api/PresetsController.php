@@ -70,6 +70,38 @@ final class PresetsController extends AbstractApiController
         ]);
     }
 
+    public function reserveAction(string $id): ResponseInterface
+    {
+        $updated = $this->db->execute(
+            'UPDATE presets SET status = ? WHERE id = ? AND status = ?',
+            ['reserved', $id, 'available'],
+        );
+
+        if (!$updated) {
+            throw new \RuntimeException('Could not reserve preset.');
+        }
+
+        if ($this->db->affectedRows() === 1) {
+            return $this->ok([
+                'data' => [
+                    'id'     => (int) $id,
+                    'status' => 'reserved',
+                ],
+            ]);
+        }
+
+        $preset = Presets::findFirst([
+            'conditions' => 'id = :id:',
+            'bind'       => ['id' => $id],
+        ]);
+
+        if (!$preset instanceof Presets) {
+            return $this->notFound();
+        }
+
+        return $this->conflict('PRESET_ALREADY_RESERVED');
+    }
+
     public function showAction(string $id): ResponseInterface
     {
         $preset = Presets::findFirst([
