@@ -47,6 +47,10 @@ final class RouterProvider implements ServiceProviderInterface
 
     private static function registerApiRoutes(Group $api): void
     {
+        $api->add('/:params', [
+            'controller' => 'index',
+            'action'     => 'notFound',
+        ]);
         $api->addGet('/presets', [
             'controller' => 'presets',
             'action'     => 'index',

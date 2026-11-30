@@ -53,6 +53,13 @@ abstract class AbstractApiController extends AbstractController
         ]);
     }
 
+    protected function notFound(): ResponseInterface
+    {
+        return $this->json(404, [
+            'error' => ['code' => 'RESOURCE_NOT_FOUND'],
+        ]);
+    }
+
     /**
      * @param array<string, mixed> $content
      */
