@@ -6,6 +6,7 @@
     >
         <h2 id="preset-preview-heading">Preset preview</h2>
         <button type="button" @click="$emit('close')">Close preview</button>
+        <p v-if="isPresetLoading" role="status">Loading preset products…</p>
         <p v-if="presetPreviewError" role="alert">[[ presetPreviewError ]]</p>
         <div v-if="presetPreview">
             <table>
