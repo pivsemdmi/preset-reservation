@@ -14,6 +14,9 @@ const app = createApp({
         };
     },
     methods: {
+        refreshCatalog() {
+            this.$refs.catalog.refreshCatalog();
+        },
         previewPreset(presetId) {
             this.previewPresetId = presetId;
         },

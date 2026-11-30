@@ -13,6 +13,8 @@ export default {
 
     emits: ['select-preset'],
 
+    expose: ['refreshCatalog'],
+
     data() {
         return {
             catalogPresets: [],
@@ -94,6 +96,10 @@ export default {
                 if (isRotten()) return;
                 this.isCatalogLoading = false;
             }
+        },
+
+        refreshCatalog() {
+            return this.loadCatalog();
         },
 
         formatPrice,

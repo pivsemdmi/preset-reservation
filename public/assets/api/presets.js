@@ -16,3 +16,7 @@ export function fetchPresets(query) {
 export function fetchPreset(id) {
     return fetch(`/api/presets/${id}`);
 }
+
+export function reservePreset(id) {
+    return fetch(`/api/presets/${id}/reserve`, { method: 'POST' });
+}
