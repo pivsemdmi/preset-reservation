@@ -28,11 +28,11 @@ export default {
 
     watch: {
         presetId: {
-            immediate: true,
             handler(presetId) {
                 this.resetAll();
 
                 if (presetId !== null) {
+                    this.$refs.modal.showModal();
                     this.loadPreview();
                 }
             },

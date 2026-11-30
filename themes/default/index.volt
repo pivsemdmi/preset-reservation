@@ -5,7 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Preset reservation</title>
     <link rel="stylesheet" href="/assets/bootstrap.min.css">
-    <style>[v-cloak] { display: none; }</style>
+    <style>
+        [v-cloak] { display: none; }
+        #preset-preview { width: 32rem; }
+        #preset-preview::backdrop { background-color: rgb(0 0 0 / 50%); }
+    </style>
 </head>
 <body>
 <header>

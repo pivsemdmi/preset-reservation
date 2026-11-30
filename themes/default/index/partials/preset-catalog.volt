@@ -53,6 +53,7 @@
                             class="btn btn-outline-primary btn-sm text-nowrap"
                             :aria-label="'View products in ' + preset.name"
                             :aria-expanded="previewPresetId === preset.id"
+                            aria-haspopup="dialog"
                             aria-controls="preset-preview"
                             @click="$emit('select-preset', preset.id)"
                         >View products</button>
