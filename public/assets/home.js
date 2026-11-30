@@ -1,5 +1,6 @@
 import { createApp } from './vue.esm-browser.prod.js';
 import { fetchPresets } from './api/presets.js';
+import { formatPrice } from './utils/formatPrice.js';
 
 const app = createApp({
     data() {
@@ -63,11 +64,7 @@ const app = createApp({
                 }
             }
         },
-        formatPrice(kopecks) {
-            const price = BigInt(kopecks);
-
-            return `${price / 100n},${(price % 100n).toString().padStart(2, '0')} ₽`;
-        },
+        formatPrice,
     },
 });
 
