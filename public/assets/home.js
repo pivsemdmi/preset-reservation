@@ -1,4 +1,5 @@
 import { createApp } from './vue.esm-browser.prod.js';
+import { fetchPresets } from './api/presets.js';
 
 const app = createApp({
     data() {
@@ -30,18 +31,13 @@ const app = createApp({
             this.catalogError = '';
 
             try {
-                const query = new URLSearchParams({
+                const response = await fetchPresets({
                     page,
                     per_page: this.catalogPagination.perPage,
                     sort: this.catalogSort.by,
                     direction: this.catalogSort.dir,
+                    status: this.catalogFilter.status,
                 });
-
-                if (this.catalogFilter.status) {
-                    query.set('status', this.catalogFilter.status);
-                }
-
-                const response = await fetch(`/api/presets?${query}`);
 
                 if (!response.ok) {
                     throw new Error('Preset request failed.');

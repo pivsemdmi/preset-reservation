@@ -1,0 +1,14 @@
+export function fetchPresets(query) {
+    const parameters = new URLSearchParams({
+        page: query.page,
+        per_page: query.per_page,
+        sort: query.sort,
+        direction: query.direction,
+    });
+
+    if (query.status) {
+        parameters.set('status', query.status);
+    }
+
+    return fetch(`/api/presets?${parameters}`);
+}
