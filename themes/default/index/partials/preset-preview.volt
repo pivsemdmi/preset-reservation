@@ -15,7 +15,7 @@
                 </form>
             </div>
             <div class="card-body">
-                <p v-if="isPresetLoading" class="text-body-secondary" role="status">Loading preset products…</p>
+                <p v-if="isPresetLoading" class="text-body-secondary" :class="{ 'visually-hidden': presetPreview }" role="status">Loading preset products…</p>
                 <p v-if="isPresetReserving" class="text-body-secondary" role="status">Reserving preset…</p>
                 <p v-if="presetPreviewError" class="alert alert-danger" role="alert">[[ presetPreviewError ]]</p>
                 <p v-if="presetReservationMessage" class="alert alert-success" role="status">
@@ -25,7 +25,7 @@
                     [[ presetReservationError ]]
                 </p>
                 <div v-if="presetPreview">
-                    <div class="table-responsive">
+                    <div class="table-responsive" :class="{ 'opacity-50': isPresetLoading }" :aria-busy="isPresetLoading">
                         <table class="table align-middle mb-0">
                             <caption>Products in [[ presetPreview.name ]]</caption>
                             <thead>
