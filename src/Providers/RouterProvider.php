@@ -51,7 +51,14 @@ final class RouterProvider implements ServiceProviderInterface
             'controller' => 'index',
             'action'     => 'notFound',
         ]);
-        $api->addGet('/presets', [
+
+        $presetPath = '/presets';
+        $api->add($presetPath, [
+            'controller' => 'index',
+            'action'     => 'methodNotAllowed',
+            'allow'      => 'GET',
+        ]);
+        $api->addGet($presetPath, [
             'controller' => 'presets',
             'action'     => 'index',
         ]);

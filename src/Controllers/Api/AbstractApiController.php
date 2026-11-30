@@ -53,6 +53,15 @@ abstract class AbstractApiController extends AbstractController
         ]);
     }
 
+    protected function methodNotAllowed(string $allow): ResponseInterface
+    {
+        $this->response->setHeader('Allow', $allow);
+
+        return $this->json(405, [
+            'error' => ['code' => 'METHOD_NOT_ALLOWED'],
+        ]);
+    }
+
     protected function notFound(): ResponseInterface
     {
         return $this->json(404, [
