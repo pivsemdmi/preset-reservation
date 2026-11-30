@@ -60,6 +60,19 @@ export default {
                         return;
                     }
 
+                    case 422: {
+                        const payload = await response.json();
+                        if (isRotten()) return;
+
+                        if (payload.error?.code === 'PAGE_OUT_OF_RANGE') {
+                            if (page === 1) throw new Error('The API reported the first page as out of range.');
+
+                            return await this.loadCatalog(1);
+                        }
+
+                        throw new Error('Preset request failed.');
+                    }
+
                     default: throw new Error('Preset request failed.');
                 }
             } catch {
