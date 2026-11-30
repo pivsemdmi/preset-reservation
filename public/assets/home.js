@@ -1,5 +1,6 @@
-Vue.createApp({
-    compilerOptions: { delimiters: ['[[', ']]'] },
+import { createApp } from './vue.esm-browser.prod.js';
+
+const app = createApp({
     data() {
         return {
             catalogPresets: [],
@@ -72,4 +73,7 @@ Vue.createApp({
             return `${price / 100n},${(price % 100n).toString().padStart(2, '0')} ₽`;
         },
     },
-}).mount('#app');
+});
+
+app.config.compilerOptions.delimiters = ['[[', ']]'];
+app.mount('#app');

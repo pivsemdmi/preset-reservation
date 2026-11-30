@@ -48,3 +48,4 @@
         <button type="button" :disabled="catalogPagination.page >= catalogPagination.totalPages" @click="loadCatalog(catalogPagination.page + 1)">Next</button>
     </nav>
 </main>
+<script type="module" src="/assets/home.js"></script>
