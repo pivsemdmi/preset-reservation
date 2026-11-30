@@ -10,6 +10,12 @@ final class IndexController extends AbstractController
     {
     }
 
+    public function internalErrorAction(): void
+    {
+        $this->view->disable();
+        $this->response->setStatusCode(500);
+    }
+
     public function notFoundAction(): void
     {
         $this->view->disable();

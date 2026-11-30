@@ -8,6 +8,11 @@ use Phalcon\Http\ResponseInterface;
 
 final class IndexController extends AbstractApiController
 {
+    public function internalErrorAction(): ResponseInterface
+    {
+        return $this->internalError();
+    }
+
     public function methodNotAllowedAction(string $allow): ResponseInterface
     {
         return $this->methodNotAllowed($allow);
