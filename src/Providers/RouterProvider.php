@@ -62,6 +62,17 @@ final class RouterProvider implements ServiceProviderInterface
             'controller' => 'presets',
             'action'     => 'index',
         ]);
+
+        $presetDetailPath = $presetPath . '/{id:[1-9][0-9]*}';
+        $api->add($presetDetailPath, [
+            'controller' => 'index',
+            'action'     => 'methodNotAllowed',
+            'allow'      => 'GET',
+        ]);
+        $api->addGet($presetDetailPath, [
+            'controller' => 'presets',
+            'action'     => 'show',
+        ]);
     }
 
     private static function registerWebRoutes(Group $web): void

@@ -10,6 +10,7 @@ use App\Input\Controllers\Api\PresetsIndexInput;
 use App\Models\Presets;
 use CuyZ\Valinor\Mapper\MappingError;
 use Phalcon\Http\ResponseInterface;
+use Phalcon\Mvc\Model\ResultsetInterface;
 
 final class PresetsController extends AbstractApiController
 {
@@ -65,6 +66,39 @@ final class PresetsController extends AbstractApiController
                 'per_page'    => $query->perPage,
                 'total'       => $paginate->getTotalItems(),
                 'total_pages' => $paginate->getLast(),
+            ],
+        ]);
+    }
+
+    public function showAction(string $id): ResponseInterface
+    {
+        $preset = Presets::findFirst([
+            'conditions' => 'id = :id:',
+            'bind'       => ['id' => $id],
+        ]);
+
+        if (!$preset instanceof Presets) {
+            return $this->notFound();
+        }
+
+        $relatedProducts = $preset->getRelated('products', [
+            'columns' => ['name', 'price'],
+        ]);
+
+        if (!$relatedProducts instanceof ResultsetInterface) {
+            throw new \LogicException('Expected the products relationship to return a result set.');
+        }
+
+        return $this->ok([
+            'data' => $preset->toArray([
+                'id',
+                'name',
+                'status',
+                'product_count',
+                'total_price',
+                'price',
+            ]) + [
+                'products' => $relatedProducts->toArray(),
             ],
         ]);
     }
