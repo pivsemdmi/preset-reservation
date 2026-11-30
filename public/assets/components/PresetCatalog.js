@@ -1,0 +1,70 @@
+import { fetchPresets } from '../api/presets.js';
+import { formatPrice } from '../utils/formatPrice.js';
+
+export default {
+    template: '#preset-catalog-template',
+
+    data() {
+        return {
+            catalogPresets: [],
+            catalogFilter: {
+                status: '',
+            },
+            catalogSort: {
+                by: 'total_price',
+                dir: 'asc',
+            },
+            catalogPagination: {
+                page: 1,
+                perPage: 10,
+                total: 0,
+                totalPages: 0,
+            },
+            catalogError: '',
+            loadCatalogRequestId: 0,
+        };
+    },
+    mounted() {
+        this.loadCatalog();
+    },
+    methods: {
+        async loadCatalog(page = this.catalogPagination.page) {
+            const loadCatalogRequestId = ++this.loadCatalogRequestId;
+            this.catalogError = '';
+
+            try {
+                const response = await fetchPresets({
+                    page,
+                    per_page: this.catalogPagination.perPage,
+                    sort: this.catalogSort.by,
+                    direction: this.catalogSort.dir,
+                    status: this.catalogFilter.status,
+                });
+
+                if (!response.ok) {
+                    throw new Error('Preset request failed.');
+                }
+
+                const payload = await response.json();
+
+                // Keep a slow response from overwriting the latest catalog results.
+                if (loadCatalogRequestId !== this.loadCatalogRequestId) {
+                    return;
+                }
+
+                this.catalogPresets = payload.data;
+                this.catalogPagination = {
+                    page: payload.meta.page,
+                    perPage: payload.meta.per_page,
+                    total: payload.meta.total,
+                    totalPages: payload.meta.total_pages,
+                };
+            } catch {
+                if (loadCatalogRequestId === this.loadCatalogRequestId) {
+                    this.catalogError = 'Could not load presets.';
+                }
+            }
+        },
+        formatPrice,
+    },
+};
