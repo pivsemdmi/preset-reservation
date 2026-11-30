@@ -24,12 +24,16 @@ export default {
             loadCatalogRequestId: 0,
         };
     },
+
     mounted() {
         this.loadCatalog();
     },
+
     methods: {
         async loadCatalog(page = this.catalogPagination.page) {
             const loadCatalogRequestId = ++this.loadCatalogRequestId;
+            const isRotten = () => loadCatalogRequestId !== this.loadCatalogRequestId;
+
             this.catalogError = '';
 
             try {
@@ -41,30 +45,29 @@ export default {
                     status: this.catalogFilter.status,
                 });
 
-                if (!response.ok) {
-                    throw new Error('Preset request failed.');
+                switch (response.status) {
+                    case 200: {
+                        const payload = await response.json();
+                        if (isRotten()) return;
+
+                        this.catalogPresets = payload.data;
+                        this.catalogPagination = {
+                            page: payload.meta.page,
+                            perPage: payload.meta.per_page,
+                            total: payload.meta.total,
+                            totalPages: payload.meta.total_pages,
+                        };
+                        return;
+                    }
+
+                    default: throw new Error('Preset request failed.');
                 }
-
-                const payload = await response.json();
-
-                // Keep a slow response from overwriting the latest catalog results.
-                if (loadCatalogRequestId !== this.loadCatalogRequestId) {
-                    return;
-                }
-
-                this.catalogPresets = payload.data;
-                this.catalogPagination = {
-                    page: payload.meta.page,
-                    perPage: payload.meta.per_page,
-                    total: payload.meta.total,
-                    totalPages: payload.meta.total_pages,
-                };
             } catch {
-                if (loadCatalogRequestId === this.loadCatalogRequestId) {
-                    this.catalogError = 'Could not load presets.';
-                }
+                if (isRotten()) return;
+                this.catalogError = 'Could not load presets.';
             }
         },
+
         formatPrice,
     },
 };
