@@ -16,10 +16,11 @@
         <option value="desc">Descending</option>
     </select>
 
-    <p v-if="catalogError" role="alert">[[ catalogError ]]</p>
-    <p v-if="catalogPresets.length === 0">No presets found.</p>
+    <p v-if="!isCatalogLoading && catalogError" role="alert">[[ catalogError ]]</p>
+    <p v-if="isCatalogLoading" role="status">Loading presets…</p>
+    <p v-if="!isCatalogLoading && !catalogError && catalogPresets.length === 0">No presets found.</p>
 
-    <table v-else>
+    <table v-if="!isCatalogLoading && !catalogError && catalogPresets.length > 0">
         <thead>
             <tr>
                 <th scope="col">Name</th>
@@ -41,8 +42,8 @@
     </table>
 
     <nav v-if="catalogPagination.total > 0" aria-label="Preset pages">
-        <button type="button" :disabled="catalogPagination.page <= 1" @click="loadCatalog(catalogPagination.page - 1)">Previous</button>
+        <button type="button" :disabled="isCatalogLoading || catalogPagination.page <= 1" @click="loadCatalog(catalogPagination.page - 1)">Previous</button>
         <span>Page [[ catalogPagination.page ]] of [[ catalogPagination.totalPages ]]</span>
-        <button type="button" :disabled="catalogPagination.page >= catalogPagination.totalPages" @click="loadCatalog(catalogPagination.page + 1)">Next</button>
+        <button type="button" :disabled="isCatalogLoading || catalogPagination.page >= catalogPagination.totalPages" @click="loadCatalog(catalogPagination.page + 1)">Next</button>
     </nav>
 </template>

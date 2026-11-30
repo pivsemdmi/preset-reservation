@@ -21,6 +21,7 @@ export default {
                 totalPages: 0,
             },
             catalogError: '',
+            isCatalogLoading: false,
             loadCatalogRequestId: 0,
         };
     },
@@ -31,6 +32,8 @@ export default {
 
     methods: {
         async loadCatalog(page = this.catalogPagination.page) {
+            this.isCatalogLoading = true;
+
             const loadCatalogRequestId = ++this.loadCatalogRequestId;
             const isRotten = () => loadCatalogRequestId !== this.loadCatalogRequestId;
 
@@ -78,6 +81,9 @@ export default {
             } catch {
                 if (isRotten()) return;
                 this.catalogError = 'Could not load presets.';
+            } finally {
+                if (isRotten()) return;
+                this.isCatalogLoading = false;
             }
         },
 
