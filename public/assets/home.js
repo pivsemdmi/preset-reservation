@@ -2,33 +2,42 @@ Vue.createApp({
     compilerOptions: { delimiters: ['[[', ']]'] },
     data() {
         return {
-            presets: [],
-            meta: { page: 1, per_page: 10, total: 0, total_pages: 0 },
-            status: '',
-            sort: 'total_price',
-            direction: 'asc',
-            requestId: 0,
-            error: '',
+            catalogPresets: [],
+            catalogFilter: {
+                status: '',
+            },
+            catalogSort: {
+                by: 'total_price',
+                dir: 'asc',
+            },
+            catalogPagination: {
+                page: 1,
+                perPage: 10,
+                total: 0,
+                totalPages: 0,
+            },
+            catalogError: '',
+            loadCatalogRequestId: 0,
         };
     },
     mounted() {
-        this.fetchResponse();
+        this.loadCatalog();
     },
     methods: {
-        async fetchResponse(page = this.meta.page) {
-            const requestId = ++this.requestId;
-            this.error = '';
+        async loadCatalog(page = this.catalogPagination.page) {
+            const loadCatalogRequestId = ++this.loadCatalogRequestId;
+            this.catalogError = '';
 
             try {
                 const query = new URLSearchParams({
                     page,
-                    per_page: this.meta.per_page,
-                    sort: this.sort,
-                    direction: this.direction,
+                    per_page: this.catalogPagination.perPage,
+                    sort: this.catalogSort.by,
+                    direction: this.catalogSort.dir,
                 });
 
-                if (this.status) {
-                    query.set('status', this.status);
+                if (this.catalogFilter.status) {
+                    query.set('status', this.catalogFilter.status);
                 }
 
                 const response = await fetch(`/api/presets?${query}`);
@@ -40,15 +49,20 @@ Vue.createApp({
                 const payload = await response.json();
 
                 // Keep a slow response from overwriting the latest catalog results.
-                if (requestId !== this.requestId) {
+                if (loadCatalogRequestId !== this.loadCatalogRequestId) {
                     return;
                 }
 
-                this.presets = payload.data;
-                this.meta = payload.meta;
+                this.catalogPresets = payload.data;
+                this.catalogPagination = {
+                    page: payload.meta.page,
+                    perPage: payload.meta.per_page,
+                    total: payload.meta.total,
+                    totalPages: payload.meta.total_pages,
+                };
             } catch {
-                if (requestId === this.requestId) {
-                    this.error = 'Could not load presets.';
+                if (loadCatalogRequestId === this.loadCatalogRequestId) {
+                    this.catalogError = 'Could not load presets.';
                 }
             }
         },
