@@ -12,3 +12,7 @@ export function fetchPresets(query) {
 
     return fetch(`/api/presets?${parameters}`);
 }
+
+export function fetchPreset(id) {
+    return fetch(`/api/presets/${id}`);
+}

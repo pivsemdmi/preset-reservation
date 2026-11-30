@@ -28,6 +28,7 @@
                 <th scope="col">Products</th>
                 <th scope="col">Sum of product prices</th>
                 <th scope="col">Preset price</th>
+                <th scope="col">Preview</th>
             </tr>
         </thead>
         <tbody>
@@ -37,6 +38,15 @@
                 <td>[[ preset.product_count ]]</td>
                 <td>[[ formatPrice(preset.total_price) ]]</td>
                 <td>[[ formatPrice(preset.price) ]]</td>
+                <td>
+                    <button
+                        type="button"
+                        :aria-label="'View products in ' + preset.name"
+                        :aria-expanded="previewPresetId === preset.id"
+                        aria-controls="preset-preview"
+                        @click="$emit('select-preset', preset.id)"
+                    >View products</button>
+                </td>
             </tr>
         </tbody>
     </table>

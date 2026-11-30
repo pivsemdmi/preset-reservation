@@ -4,6 +4,15 @@ import { formatPrice } from '../utils/formatPrice.js';
 export default {
     template: '#preset-catalog-template',
 
+    props: {
+        previewPresetId: {
+            type: Number,
+            default: null,
+        },
+    },
+
+    emits: ['select-preset'],
+
     data() {
         return {
             catalogPresets: [],
