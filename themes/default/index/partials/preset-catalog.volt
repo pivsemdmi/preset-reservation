@@ -1,59 +1,72 @@
 <template id="preset-catalog-template">
-    <label for="status">Status</label>
-    <select id="status" v-model="catalogFilter.status" @change="loadCatalog(1)">
-        <option value="">All</option>
-        <option value="available">Available</option>
-        <option value="reserved">Reserved</option>
-    </select>
-    <label for="sort">Sort by</label>
-    <select id="sort" v-model="catalogSort.by" @change="loadCatalog(1)">
-        <option value="total_price">Sum of product prices</option>
-        <option value="product_count">Product count</option>
-    </select>
-    <label for="direction">Direction</label>
-    <select id="direction" v-model="catalogSort.dir" @change="loadCatalog(1)">
-        <option value="asc">Ascending</option>
-        <option value="desc">Descending</option>
-    </select>
+    <div class="row g-3 mt-0 mb-4">
+        <div class="col-sm">
+            <label class="form-label" for="status">Status</label>
+            <select class="form-select" id="status" v-model="catalogFilter.status" @change="loadCatalog(1)">
+                <option value="">All</option>
+                <option value="available">Available</option>
+                <option value="reserved">Reserved</option>
+            </select>
+        </div>
+        <div class="col-sm">
+            <label class="form-label" for="sort">Sort by</label>
+            <select class="form-select" id="sort" v-model="catalogSort.by" @change="loadCatalog(1)">
+                <option value="total_price">Total</option>
+                <option value="product_count">Products</option>
+            </select>
+        </div>
+        <div class="col-sm">
+            <label class="form-label" for="direction">Direction</label>
+            <select class="form-select" id="direction" v-model="catalogSort.dir" @change="loadCatalog(1)">
+                <option value="asc">Ascending</option>
+                <option value="desc">Descending</option>
+            </select>
+        </div>
+    </div>
 
-    <p v-if="!isCatalogLoading && catalogError" role="alert">[[ catalogError ]]</p>
-    <p v-if="isCatalogLoading" role="status">Loading presets…</p>
-    <p v-if="!isCatalogLoading && !catalogError && catalogPresets.length === 0">No presets found.</p>
+    <p v-if="!isCatalogLoading && catalogError" class="alert alert-danger" role="alert">[[ catalogError ]]</p>
+    <p v-if="isCatalogLoading" class="text-body-secondary" role="status">Loading presets…</p>
+    <p v-if="!isCatalogLoading && !catalogError && catalogPresets.length === 0" class="text-body-secondary">No presets found.</p>
 
-    <table v-if="!isCatalogLoading && !catalogError && catalogPresets.length > 0">
-        <thead>
-            <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Status</th>
-                <th scope="col">Products</th>
-                <th scope="col">Sum of product prices</th>
-                <th scope="col">Preset price</th>
-                <th scope="col">Preview</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr v-for="preset in catalogPresets" :key="preset.id">
-                <td>[[ preset.name ]]</td>
-                <td>[[ preset.status ]]</td>
-                <td>[[ preset.product_count ]]</td>
-                <td>[[ formatPrice(preset.total_price) ]]</td>
-                <td>[[ formatPrice(preset.price) ]]</td>
-                <td>
-                    <button
-                        type="button"
-                        :aria-label="'View products in ' + preset.name"
-                        :aria-expanded="previewPresetId === preset.id"
-                        aria-controls="preset-preview"
-                        @click="$emit('select-preset', preset.id)"
-                    >View products</button>
-                </td>
-            </tr>
-        </tbody>
-    </table>
+    <div class="table-responsive" v-if="!isCatalogLoading && !catalogError && catalogPresets.length > 0">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Products</th>
+                    <th scope="col" class="text-end">Total</th>
+                    <th scope="col" class="text-end">Price</th>
+                    <th scope="col" class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="preset in catalogPresets" :key="preset.id">
+                    <td>[[ preset.name ]]</td>
+                    <td><span class="badge text-capitalize" :class="{ 'text-bg-success': preset.status === 'available',  'text-bg-secondary': preset.status !== 'available' }" >[[ preset.status ]]</span></td>
+                    <td class="text-end">[[ preset.product_count ]]</td>
+                    <td class="text-end text-nowrap">[[ formatPrice(preset.total_price) ]]</td>
+                    <td class="text-end text-nowrap">[[ formatPrice(preset.price) ]]</td>
+                    <td class="text-end">
+                        <button
+                            type="button"
+                            class="btn btn-outline-primary btn-sm text-nowrap"
+                            :aria-label="'View products in ' + preset.name"
+                            :aria-expanded="previewPresetId === preset.id"
+                            aria-controls="preset-preview"
+                            @click="$emit('select-preset', preset.id)"
+                        >View products</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 
     <nav v-if="catalogPagination.total > 0" aria-label="Preset pages">
-        <button type="button" :disabled="isCatalogLoading || catalogPagination.page <= 1" @click="loadCatalog(catalogPagination.page - 1)">Previous</button>
-        <span>Page [[ catalogPagination.page ]] of [[ catalogPagination.totalPages ]]</span>
-        <button type="button" :disabled="isCatalogLoading || catalogPagination.page >= catalogPagination.totalPages" @click="loadCatalog(catalogPagination.page + 1)">Next</button>
+        <ul class="pagination pagination-sm justify-content-end">
+            <li class="page-item" :class="{ disabled: isCatalogLoading || catalogPagination.page <= 1 }"><button type="button" class="page-link" :disabled="isCatalogLoading || catalogPagination.page <= 1" @click="loadCatalog(catalogPagination.page - 1)">Previous</button></li>
+            <li class="page-item disabled"><span class="page-link">Page [[ catalogPagination.page ]] of [[ catalogPagination.totalPages ]]</span></li>
+            <li class="page-item" :class="{ disabled: isCatalogLoading || catalogPagination.page >= catalogPagination.totalPages }"><button type="button" class="page-link" :disabled="isCatalogLoading || catalogPagination.page >= catalogPagination.totalPages" @click="loadCatalog(catalogPagination.page + 1)">Next</button></li>
+        </ul>
     </nav>
 </template>

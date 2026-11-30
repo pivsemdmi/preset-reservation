@@ -1,4 +1,4 @@
-<main id="app" v-cloak>
+<main id="app" class="container py-4" v-cloak>
     <h1>Preset catalog</h1>
 
     <preset-catalog
