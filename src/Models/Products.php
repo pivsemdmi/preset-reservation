@@ -10,7 +10,7 @@ use Phalcon\Mvc\Model;
  * @extends Model<Products>
  * @property positive-int|null $id
  * @property string|null       $name
- * @property int|null          $price
+ * @property int<0, max>|null  $price
  * @property positive-int|null $preset_id
  */
 final class Products extends Model
