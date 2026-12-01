@@ -44,14 +44,7 @@ final class ProductsController extends AbstractApiController
             return $this->internalError();
         }
 
-        return $this->created([
-            'data' => [
-                'id'        => (int) $product->id,
-                'name'      => $product->name,
-                'price'     => $product->price,
-                'preset_id' => $product->preset_id,
-            ],
-        ]);
+        return $this->created(['data' => $this->getProductResponseData($product)]);
     }
 
     public function deleteAction(string $id): ResponseInterface
@@ -204,6 +197,24 @@ final class ProductsController extends AbstractApiController
         $this->updatePresetProductTotals($presetId);
 
         return $this->deleted(['data' => ['id' => $product->id]]);
+    }
+
+    /**
+     * @return array{
+     *     id:        int,
+     *     name:      string|null,
+     *     price:     int|null,
+     *     preset_id: int|null,
+     * }
+     */
+    private function getProductResponseData(Products $product): array
+    {
+        return [
+            'id'        => (int) $product->id,
+            'name'      => $product->name,
+            'price'     => $product->price,
+            'preset_id' => $product->preset_id,
+        ];
     }
 
     /**
