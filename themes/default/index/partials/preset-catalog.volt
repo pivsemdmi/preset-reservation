@@ -24,7 +24,7 @@
         </div>
     </div>
 
-    <p v-if="!isCatalogLoading && catalogError" class="alert alert-danger" role="alert">[[ catalogError ]]</p>
+    <p v-if="catalogError" class="alert alert-danger" role="alert">[[ catalogError ]]</p>
     <p v-if="isCatalogLoading && catalogPresets.length === 0" class="text-body-secondary" role="status">Loading presets…</p>
     <p v-if="!isCatalogLoading && catalogPresets.length === 0" class="text-body-secondary">No presets found.</p>
 
