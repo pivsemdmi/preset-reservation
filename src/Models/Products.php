@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Exceptions\Models\ProductNotFound;
 use Phalcon\Mvc\Model;
 
 /**
@@ -15,8 +16,27 @@ use Phalcon\Mvc\Model;
  */
 final class Products extends Model
 {
+    /**
+     * @param positive-int $id
+     */
+    public static function findFirstById(int $id): ?self
+    {
+        $product = self::findFirst($id);
+
+        return $product instanceof self ? $product : null;
+    }
+
     public function initialize(): void
     {
         $this->belongsTo('preset_id', Presets::class, 'id', ['alias' => 'preset']);
+    }
+
+    /**
+     * @param  positive-int    $id
+     * @throws ProductNotFound
+     */
+    public static function requireFirstById(int $id): self
+    {
+        return self::findFirstById($id) ?? throw ProductNotFound::byId($id);
     }
 }

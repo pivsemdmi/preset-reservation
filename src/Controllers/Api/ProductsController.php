@@ -8,9 +8,9 @@ use App\Exceptions\Controllers\InvalidRequestData;
 use App\Exceptions\Controllers\PageOutOfRange;
 use App\Exceptions\Controllers\ProductDeletionFailed;
 use App\Exceptions\Controllers\ProductMembershipChanged;
-use App\Exceptions\Controllers\ProductNotFound;
 use App\Exceptions\Controllers\ProductPresetReserved;
 use App\Exceptions\Controllers\ProductUpdateFailed;
+use App\Exceptions\Models\ProductNotFound;
 use App\Input\Controllers\Api\ProductsCreateInput;
 use App\Input\Controllers\Api\ProductsIndexInput;
 use App\Input\Controllers\Api\ProductsUpdateInput;
@@ -69,14 +69,7 @@ final class ProductsController extends AbstractApiController
         }
 
         try {
-            $product = Products::findFirst([
-                'conditions' => 'id = :id:',
-                'bind'       => ['id' => $productId],
-            ]);
-
-            if (!$product instanceof Products) {
-                throw ProductNotFound::byId($productId);
-            }
+            $product = Products::requireFirstById($productId);
 
             $presetId = $product->preset_id;
 
@@ -170,14 +163,7 @@ final class ProductsController extends AbstractApiController
         }
 
         try {
-            $product = Products::findFirst([
-                'conditions' => 'id = :id:',
-                'bind'       => ['id' => $productId],
-            ]);
-
-            if (!$product instanceof Products) {
-                throw ProductNotFound::byId($productId);
-            }
+            $product = Products::requireFirstById($productId);
 
             $presetId = $product->preset_id;
 
