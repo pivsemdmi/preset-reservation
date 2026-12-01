@@ -7,6 +7,7 @@ namespace App\Controllers\Api;
 use App\Exceptions\Controllers\InvalidRequestData;
 use App\Exceptions\Controllers\PageOutOfRange;
 use App\Exceptions\Controllers\ProductDeletionFailed;
+use App\Exceptions\Controllers\ProductMembershipChanged;
 use App\Exceptions\Controllers\ProductNotFound;
 use App\Input\Controllers\Api\ProductsCreateInput;
 use App\Input\Controllers\Api\ProductsIndexInput;
@@ -81,6 +82,8 @@ final class ProductsController extends AbstractApiController
             );
         } catch (ProductNotFound) {
             return $this->notFound();
+        } catch (ProductMembershipChanged) {
+            return $this->conflict('PRODUCT_MEMBERSHIP_CHANGED');
         } catch (ProductDeletionFailed $error) {
             error_log((string) $error);
 
@@ -133,6 +136,7 @@ final class ProductsController extends AbstractApiController
 
     /**
      * @throws ProductDeletionFailed
+     * @throws ProductMembershipChanged
      * @throws ProductNotFound
      */
     private function deleteFreeProduct(string $id): ResponseInterface
@@ -148,7 +152,7 @@ final class ProductsController extends AbstractApiController
         }
 
         if ($product->preset_id !== null) {
-            return $this->conflict('PRODUCT_MEMBERSHIP_CHANGED');
+            throw new ProductMembershipChanged();
         }
 
         if (!$product->delete()) {
@@ -160,6 +164,7 @@ final class ProductsController extends AbstractApiController
 
     /**
      * @throws ProductDeletionFailed
+     * @throws ProductMembershipChanged
      * @throws ProductNotFound
      */
     private function deletePresetProduct(string $id, int $presetId): ResponseInterface
@@ -184,7 +189,7 @@ final class ProductsController extends AbstractApiController
             !$preset instanceof Presets
             || $product->preset_id !== $presetId
         ) {
-            return $this->conflict('PRODUCT_MEMBERSHIP_CHANGED');
+            throw new ProductMembershipChanged();
         }
 
         if ($preset->status === 'reserved') {
