@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Providers\AuthenticationProvider;
 use App\Providers\DbProvider;
 use App\Providers\DispatcherProvider;
 use App\Providers\MapperProvider;
@@ -69,6 +70,7 @@ final readonly class Application
     private function providers(): array
     {
         return [
+            new AuthenticationProvider(),
             new DbProvider(),
             new DispatcherProvider(),
             new MapperProvider($this->projectRoot),

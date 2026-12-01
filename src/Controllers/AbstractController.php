@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Exceptions\Controllers\PageOutOfRange;
+use App\Plugins\AuthenticationPlugin;
 use CuyZ\Valinor\Mapper\TreeMapper;
 use Phalcon\Contracts\Paginator\Repository;
 use Phalcon\Mvc\Controller;
@@ -13,7 +14,8 @@ use Phalcon\Mvc\ModelInterface;
 use Phalcon\Paginator\Adapter\Model as ModelPaginator;
 
 /**
- * @property TreeMapper $mapper
+ * @property AuthenticationPlugin $authentication
+ * @property TreeMapper           $mapper
  */
 abstract class AbstractController extends Controller
 {
