@@ -62,13 +62,15 @@ final class ProductsController extends AbstractApiController
             return $this->forbidden();
         }
 
-        if (!is_numeric($id)) {
+        $productId = $this->filterModelId($id);
+
+        if ($productId === false) {
             return $this->notFound();
         }
 
         $product = Products::findFirst([
             'conditions' => 'id = :id:',
-            'bind'       => ['id' => $id],
+            'bind'       => ['id' => $productId],
         ]);
 
         if (!$product instanceof Products) {
@@ -80,8 +82,8 @@ final class ProductsController extends AbstractApiController
         try {
             return $this->transaction(
                 fn (): ResponseInterface => $presetId === null
-                    ? $this->deleteFreeProduct($id)
-                    : $this->deletePresetProduct($id, $presetId),
+                    ? $this->deleteFreeProduct($productId)
+                    : $this->deletePresetProduct($productId, $presetId),
             );
         } catch (ProductNotFound) {
             return $this->notFound();
@@ -149,7 +151,9 @@ final class ProductsController extends AbstractApiController
             return $this->forbidden();
         }
 
-        if (!is_numeric($id)) {
+        $productId = $this->filterModelId($id);
+
+        if ($productId === false) {
             return $this->notFound();
         }
 
@@ -167,7 +171,7 @@ final class ProductsController extends AbstractApiController
 
         $product = Products::findFirst([
             'conditions' => 'id = :id:',
-            'bind'       => ['id' => $id],
+            'bind'       => ['id' => $productId],
         ]);
 
         if (!$product instanceof Products) {
@@ -179,8 +183,8 @@ final class ProductsController extends AbstractApiController
         try {
             return $this->transaction(
                 fn (): ResponseInterface => $presetId === null
-                    ? $this->updateFreeProduct($id, $input)
-                    : $this->updatePresetProduct($id, $presetId, $input),
+                    ? $this->updateFreeProduct($productId, $input)
+                    : $this->updatePresetProduct($productId, $presetId, $input),
             );
         } catch (ProductNotFound) {
             return $this->notFound();
@@ -196,11 +200,12 @@ final class ProductsController extends AbstractApiController
     }
 
     /**
+     * @param  positive-int             $id
      * @throws ProductDeletionFailed
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
      */
-    private function deleteFreeProduct(string $id): ResponseInterface
+    private function deleteFreeProduct(int $id): ResponseInterface
     {
         $product = $this->lockFreeProduct($id);
 
@@ -212,12 +217,13 @@ final class ProductsController extends AbstractApiController
     }
 
     /**
+     * @param  positive-int             $id
      * @throws ProductDeletionFailed
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
      * @throws ProductPresetReserved
      */
-    private function deletePresetProduct(string $id, int $presetId): ResponseInterface
+    private function deletePresetProduct(int $id, int $presetId): ResponseInterface
     {
         [$product, $preset] = $this->lockPresetProduct($id, $presetId);
 
@@ -253,10 +259,11 @@ final class ProductsController extends AbstractApiController
     }
 
     /**
+     * @param  positive-int             $id
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
      */
-    private function lockFreeProduct(string $id): Products
+    private function lockFreeProduct(int $id): Products
     {
         $product = Products::findFirst([
             'conditions' => 'id = :id:',
@@ -276,12 +283,13 @@ final class ProductsController extends AbstractApiController
     }
 
     /**
+     * @param  positive-int             $id
      * @return array{Products, Presets}
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
      * @throws ProductPresetReserved
      */
-    private function lockPresetProduct(string $id, int $presetId): array
+    private function lockPresetProduct(int $id, int $presetId): array
     {
         $preset = Presets::findFirst([
             'conditions' => 'id = :id:',
@@ -327,12 +335,13 @@ final class ProductsController extends AbstractApiController
     }
 
     /**
+     * @param  positive-int             $id
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
      * @throws ProductUpdateFailed
      */
     private function updateFreeProduct(
-        string $id,
+        int $id,
         ProductsUpdateInput $input,
     ): ResponseInterface {
         $product = $this->lockFreeProduct($id);
@@ -343,13 +352,14 @@ final class ProductsController extends AbstractApiController
     }
 
     /**
+     * @param  positive-int             $id
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
      * @throws ProductPresetReserved
      * @throws ProductUpdateFailed
      */
     private function updatePresetProduct(
-        string $id,
+        int $id,
         int $presetId,
         ProductsUpdateInput $input,
     ): ResponseInterface {

@@ -37,6 +37,18 @@ abstract class AbstractController extends Controller
     }
 
     /**
+     * @return false|positive-int
+     */
+    protected function filterModelId(mixed $value): false | int
+    {
+        if (!is_int($value) && !is_string($value)) {
+            return false;
+        }
+
+        return filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    }
+
+    /**
      * @template T of ModelInterface
      * @param  (array<string, mixed>&array{
      *     model: class-string<T>,
