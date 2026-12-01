@@ -218,6 +218,7 @@ final class ProductsController extends AbstractApiController
 
     /**
      * @param  positive-int             $id
+     * @param  positive-int             $presetId
      * @throws ProductDeletionFailed
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
@@ -284,6 +285,7 @@ final class ProductsController extends AbstractApiController
 
     /**
      * @param  positive-int             $id
+     * @param  positive-int             $presetId
      * @return array{Products, Presets}
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
@@ -353,6 +355,7 @@ final class ProductsController extends AbstractApiController
 
     /**
      * @param  positive-int             $id
+     * @param  positive-int             $presetId
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
      * @throws ProductPresetReserved

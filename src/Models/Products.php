@@ -8,10 +8,10 @@ use Phalcon\Mvc\Model;
 
 /**
  * @extends Model<Products>
- * @property int|null    $id
- * @property string|null $name
- * @property int|null    $price
- * @property int|null    $preset_id
+ * @property positive-int|null $id
+ * @property string|null       $name
+ * @property int|null          $price
+ * @property positive-int|null $preset_id
  */
 final class Products extends Model
 {
