@@ -11,6 +11,7 @@ use App\Exceptions\Controllers\ProductMembershipChanged;
 use App\Exceptions\Controllers\ProductPresetReserved;
 use App\Exceptions\Controllers\ProductUpdateFailed;
 use App\Exceptions\Models\PresetProductTotalPriceUpdateFailed;
+use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
 use App\Exceptions\Models\ProductNotFound;
 use App\Input\Controllers\Api\ProductsCreateInput;
 use App\Input\Controllers\Api\ProductsIndexInput;
@@ -81,6 +82,10 @@ final class ProductsController extends AbstractApiController
             return $this->conflict('PRODUCT_MEMBERSHIP_CHANGED');
         } catch (ProductPresetReserved) {
             return $this->conflict('PRESET_IS_IMMUTABLE');
+        } catch (PresetProductTotalsUpdateFailed $error) {
+            error_log((string) $error);
+
+            return $this->internalError();
         } catch (ProductDeletionFailed $error) {
             error_log((string) $error);
 
@@ -202,8 +207,9 @@ final class ProductsController extends AbstractApiController
     }
 
     /**
-     * @param  positive-int             $id
-     * @param  positive-int             $presetId
+     * @param  positive-int                    $id
+     * @param  positive-int                    $presetId
+     * @throws PresetProductTotalsUpdateFailed
      * @throws ProductDeletionFailed
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
@@ -221,7 +227,7 @@ final class ProductsController extends AbstractApiController
             throw ProductDeletionFailed::deleteFailed();
         }
 
-        $this->updatePresetProductTotals($presetId);
+        Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
 
         return $this->deleted(['data' => ['id' => $product->id]]);
     }
@@ -340,23 +346,5 @@ final class ProductsController extends AbstractApiController
         }
 
         return $this->updated(['data' => $this->getProductResponseData($product)]);
-    }
-
-    /**
-     * @throws ProductDeletionFailed
-     */
-    private function updatePresetProductTotals(int $presetId): void
-    {
-        $updated = $this->db->execute(
-            'UPDATE presets
-             SET total_price = (SELECT SUM(price) FROM products WHERE preset_id = ?),
-                 product_count = (SELECT COUNT(*) FROM products WHERE preset_id = ?)
-             WHERE id = ?',
-            [$presetId, $presetId, $presetId],
-        );
-
-        if (!$updated) {
-            throw ProductDeletionFailed::totalsUpdateFailed();
-        }
     }
 }

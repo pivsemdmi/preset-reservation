@@ -10,9 +10,4 @@ final class ProductDeletionFailed extends \RuntimeException
     {
         return new self('Could not delete product.');
     }
-
-    public static function totalsUpdateFailed(): self
-    {
-        return new self('Could not update preset totals after deleting product.');
-    }
 }
