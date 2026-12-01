@@ -68,18 +68,18 @@ final class ProductsController extends AbstractApiController
             return $this->forbidden();
         }
 
-        $product = Products::findFirst([
-            'conditions' => 'id = :id:',
-            'bind'       => ['id' => $productId],
-        ]);
-
-        if (!$product instanceof Products) {
-            return $this->notFound();
-        }
-
-        $presetId = $product->preset_id;
-
         try {
+            $product = Products::findFirst([
+                'conditions' => 'id = :id:',
+                'bind'       => ['id' => $productId],
+            ]);
+
+            if (!$product instanceof Products) {
+                throw new ProductNotFound();
+            }
+
+            $presetId = $product->preset_id;
+
             return $this->transaction(
                 fn (): ResponseInterface => $presetId === null
                     ? $this->deleteFreeProduct($productId)
@@ -169,18 +169,18 @@ final class ProductsController extends AbstractApiController
             return $this->invalidRequestData();
         }
 
-        $product = Products::findFirst([
-            'conditions' => 'id = :id:',
-            'bind'       => ['id' => $productId],
-        ]);
-
-        if (!$product instanceof Products) {
-            return $this->notFound();
-        }
-
-        $presetId = $product->preset_id;
-
         try {
+            $product = Products::findFirst([
+                'conditions' => 'id = :id:',
+                'bind'       => ['id' => $productId],
+            ]);
+
+            if (!$product instanceof Products) {
+                throw new ProductNotFound();
+            }
+
+            $presetId = $product->preset_id;
+
             return $this->transaction(
                 fn (): ResponseInterface => $presetId === null
                     ? $this->updateFreeProduct($productId, $input)
