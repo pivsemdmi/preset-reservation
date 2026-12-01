@@ -1,7 +1,7 @@
 <main id="products-app" class="container py-4" v-cloak>
     <h1>Products</h1>
 
-    <p v-if="!isProductListLoading && productListError" class="alert alert-danger" role="alert">[[ productListError ]]</p>
+    <p v-if="productListError" class="alert alert-danger" role="alert">[[ productListError ]]</p>
     <p v-if="isProductListLoading && productList.length === 0" class="text-body-secondary" role="status">Loading products…</p>
     <p v-if="!isProductListLoading && productList.length === 0" class="text-body-secondary">No products found.</p>
 
