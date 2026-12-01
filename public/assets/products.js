@@ -18,6 +18,14 @@ const app = createApp({
         };
     },
 
+    computed: {
+        getProductListStatus() {
+            if (this.productList.length > 0) return 'table';
+
+            return this.isProductListLoading ? 'loading' : 'empty';
+        },
+    },
+
     mounted() {
         this.loadProductList();
     },
