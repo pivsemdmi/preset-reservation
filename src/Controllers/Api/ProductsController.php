@@ -75,7 +75,7 @@ final class ProductsController extends AbstractApiController
             ]);
 
             if (!$product instanceof Products) {
-                throw new ProductNotFound();
+                throw ProductNotFound::byId($productId);
             }
 
             $presetId = $product->preset_id;
@@ -176,7 +176,7 @@ final class ProductsController extends AbstractApiController
             ]);
 
             if (!$product instanceof Products) {
-                throw new ProductNotFound();
+                throw ProductNotFound::byId($productId);
             }
 
             $presetId = $product->preset_id;
@@ -273,7 +273,7 @@ final class ProductsController extends AbstractApiController
         ]);
 
         if (!$product instanceof Products) {
-            throw new ProductNotFound();
+            throw ProductNotFound::byId($id);
         }
 
         if ($product->preset_id !== null) {
@@ -306,7 +306,7 @@ final class ProductsController extends AbstractApiController
         ]);
 
         if (!$product instanceof Products) {
-            throw new ProductNotFound();
+            throw ProductNotFound::byId($id);
         }
 
         if (
