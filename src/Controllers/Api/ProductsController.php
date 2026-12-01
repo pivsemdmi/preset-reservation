@@ -144,19 +144,7 @@ final class ProductsController extends AbstractApiController
      */
     private function deleteFreeProduct(string $id): ResponseInterface
     {
-        $product = Products::findFirst([
-            'conditions' => 'id = :id:',
-            'bind'       => ['id' => $id],
-            'for_update' => true,
-        ]);
-
-        if (!$product instanceof Products) {
-            throw new ProductNotFound();
-        }
-
-        if ($product->preset_id !== null) {
-            throw new ProductMembershipChanged();
-        }
+        $product = $this->lockFreeProduct($id);
 
         if (!$product->delete()) {
             throw ProductDeletionFailed::deleteFailed();
@@ -229,6 +217,29 @@ final class ProductsController extends AbstractApiController
             'price'     => $product->price,
             'preset_id' => $product->preset_id,
         ];
+    }
+
+    /**
+     * @throws ProductMembershipChanged
+     * @throws ProductNotFound
+     */
+    private function lockFreeProduct(string $id): Products
+    {
+        $product = Products::findFirst([
+            'conditions' => 'id = :id:',
+            'bind'       => ['id' => $id],
+            'for_update' => true,
+        ]);
+
+        if (!$product instanceof Products) {
+            throw new ProductNotFound();
+        }
+
+        if ($product->preset_id !== null) {
+            throw new ProductMembershipChanged();
+        }
+
+        return $product;
     }
 
     /**
