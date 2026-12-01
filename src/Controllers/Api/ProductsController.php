@@ -161,32 +161,7 @@ final class ProductsController extends AbstractApiController
      */
     private function deletePresetProduct(string $id, int $presetId): ResponseInterface
     {
-        $preset = Presets::findFirst([
-            'conditions' => 'id = :id:',
-            'bind'       => ['id' => $presetId],
-            'for_update' => true,
-        ]);
-
-        $product = Products::findFirst([
-            'conditions' => 'id = :id:',
-            'bind'       => ['id' => $id],
-            'for_update' => true,
-        ]);
-
-        if (!$product instanceof Products) {
-            throw new ProductNotFound();
-        }
-
-        if (
-            !$preset instanceof Presets
-            || $product->preset_id !== $presetId
-        ) {
-            throw new ProductMembershipChanged();
-        }
-
-        if ($preset->status === 'reserved') {
-            throw new ProductPresetReserved();
-        }
+        [$product, $preset] = $this->lockPresetProduct($id, $presetId);
 
         if ($preset->product_count === 1) {
             return $this->conflict('PRESET_REQUIRES_PRODUCTS');
@@ -240,6 +215,44 @@ final class ProductsController extends AbstractApiController
         }
 
         return $product;
+    }
+
+    /**
+     * @return array{Products, Presets}
+     * @throws ProductMembershipChanged
+     * @throws ProductNotFound
+     * @throws ProductPresetReserved
+     */
+    private function lockPresetProduct(string $id, int $presetId): array
+    {
+        $preset = Presets::findFirst([
+            'conditions' => 'id = :id:',
+            'bind'       => ['id' => $presetId],
+            'for_update' => true,
+        ]);
+
+        $product = Products::findFirst([
+            'conditions' => 'id = :id:',
+            'bind'       => ['id' => $id],
+            'for_update' => true,
+        ]);
+
+        if (!$product instanceof Products) {
+            throw new ProductNotFound();
+        }
+
+        if (
+            !$preset instanceof Presets
+            || $product->preset_id !== $presetId
+        ) {
+            throw new ProductMembershipChanged();
+        }
+
+        if ($preset->status === 'reserved') {
+            throw new ProductPresetReserved();
+        }
+
+        return [$product, $preset];
     }
 
     /**
