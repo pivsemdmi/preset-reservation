@@ -104,11 +104,15 @@ final class RouterProvider implements ServiceProviderInterface
         $api->add($productDetailPath, [
             'controller' => 'index',
             'action'     => 'methodNotAllowed',
-            'allow'      => 'DELETE',
+            'allow'      => 'PATCH, DELETE',
         ]);
         $api->addDelete($productDetailPath, [
             'controller' => 'products',
             'action'     => 'delete',
+        ]);
+        $api->addPatch($productDetailPath, [
+            'controller' => 'products',
+            'action'     => 'update',
         ]);
     }
 

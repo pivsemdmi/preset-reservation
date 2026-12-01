@@ -128,6 +128,14 @@ abstract class AbstractApiController extends AbstractController
     }
 
     /**
+     * @param array<string, mixed> $content
+     */
+    protected function updated(array $content): ResponseInterface
+    {
+        return $this->json(200, $content);
+    }
+
+    /**
      * @param array<string, list<string>> $errors
      */
     protected function validationFailed(array $errors): ResponseInterface

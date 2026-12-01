@@ -10,8 +10,10 @@ use App\Exceptions\Controllers\ProductDeletionFailed;
 use App\Exceptions\Controllers\ProductMembershipChanged;
 use App\Exceptions\Controllers\ProductNotFound;
 use App\Exceptions\Controllers\ProductPresetReserved;
+use App\Exceptions\Controllers\ProductUpdateFailed;
 use App\Input\Controllers\Api\ProductsCreateInput;
 use App\Input\Controllers\Api\ProductsIndexInput;
+use App\Input\Controllers\Api\ProductsUpdateInput;
 use App\Models\Presets;
 use App\Models\Products;
 use CuyZ\Valinor\Mapper\MappingError;
@@ -137,6 +139,62 @@ final class ProductsController extends AbstractApiController
         ]);
     }
 
+    public function updateAction(string $id): ResponseInterface
+    {
+        if (!$this->authentication->isAuthenticated()) {
+            return $this->unauthenticated();
+        }
+
+        if (!$this->authentication->hasManagerRole()) {
+            return $this->forbidden();
+        }
+
+        if (!is_numeric($id)) {
+            return $this->notFound();
+        }
+
+        try {
+            $input = $this->mapInput(ProductsUpdateInput::class);
+        } catch (InvalidRequestData) {
+            return $this->invalidRequestData();
+        } catch (MappingError $error) {
+            return $this->mappingFailed($error);
+        }
+
+        if ($input->isEmpty()) {
+            return $this->invalidRequestData();
+        }
+
+        $product = Products::findFirst([
+            'conditions' => 'id = :id:',
+            'bind'       => ['id' => $id],
+        ]);
+
+        if (!$product instanceof Products) {
+            return $this->notFound();
+        }
+
+        $presetId = $product->preset_id;
+
+        try {
+            return $this->transaction(
+                fn (): ResponseInterface => $presetId === null
+                    ? $this->updateFreeProduct($id, $input)
+                    : $this->updatePresetProduct($id, $presetId, $input),
+            );
+        } catch (ProductNotFound) {
+            return $this->notFound();
+        } catch (ProductMembershipChanged) {
+            return $this->conflict('PRODUCT_MEMBERSHIP_CHANGED');
+        } catch (ProductPresetReserved) {
+            return $this->conflict('PRESET_IS_IMMUTABLE');
+        } catch (ProductUpdateFailed $error) {
+            error_log((string) $error);
+
+            return $this->internalError();
+        }
+    }
+
     /**
      * @throws ProductDeletionFailed
      * @throws ProductMembershipChanged
@@ -256,6 +314,57 @@ final class ProductsController extends AbstractApiController
     }
 
     /**
+     * @throws ProductUpdateFailed
+     */
+    private function saveProductUpdate(Products $product, ProductsUpdateInput $input): void
+    {
+        $product->name  = $input->name ?? $product->name;
+        $product->price = $input->price ?? $product->price;
+
+        if (!$product->update()) {
+            throw ProductUpdateFailed::updateFailed();
+        }
+    }
+
+    /**
+     * @throws ProductMembershipChanged
+     * @throws ProductNotFound
+     * @throws ProductUpdateFailed
+     */
+    private function updateFreeProduct(
+        string $id,
+        ProductsUpdateInput $input,
+    ): ResponseInterface {
+        $product = $this->lockFreeProduct($id);
+
+        $this->saveProductUpdate($product, $input);
+
+        return $this->updated(['data' => $this->getProductResponseData($product)]);
+    }
+
+    /**
+     * @throws ProductMembershipChanged
+     * @throws ProductNotFound
+     * @throws ProductPresetReserved
+     * @throws ProductUpdateFailed
+     */
+    private function updatePresetProduct(
+        string $id,
+        int $presetId,
+        ProductsUpdateInput $input,
+    ): ResponseInterface {
+        [$product] = $this->lockPresetProduct($id, $presetId);
+
+        $this->saveProductUpdate($product, $input);
+
+        if ($product->hasUpdated('price')) {
+            $this->updatePresetTotalPrice($presetId);
+        }
+
+        return $this->updated(['data' => $this->getProductResponseData($product)]);
+    }
+
+    /**
      * @throws ProductDeletionFailed
      */
     private function updatePresetProductTotals(int $presetId): void
@@ -270,6 +379,23 @@ final class ProductsController extends AbstractApiController
 
         if (!$updated) {
             throw ProductDeletionFailed::totalsUpdateFailed();
+        }
+    }
+
+    /**
+     * @throws ProductUpdateFailed
+     */
+    private function updatePresetTotalPrice(int $presetId): void
+    {
+        $updated = $this->db->execute(
+            'UPDATE presets
+             SET total_price = (SELECT SUM(price) FROM products WHERE preset_id = ?)
+             WHERE id = ?',
+            [$presetId, $presetId],
+        );
+
+        if (!$updated) {
+            throw ProductUpdateFailed::totalUpdateFailed();
         }
     }
 }
