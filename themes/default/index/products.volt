@@ -24,7 +24,7 @@
         </table>
     </div>
 
-    <nav v-if="productPagination.total > 0" aria-label="Product pages">
+    <nav v-if="productList.length > 0 && productPagination.total > 0" aria-label="Product pages">
         <ul class="pagination pagination-sm justify-content-end">
             <li class="page-item" :class="{ disabled: isProductListLoading || productPagination.page <= 1 }"><button type="button" class="page-link" :disabled="isProductListLoading || productPagination.page <= 1" @click="loadProductList(productPagination.page - 1)">Previous</button></li>
             <li class="page-item disabled"><span class="page-link">Page [[ productPagination.page ]] of [[ productPagination.totalPages ]]</span></li>
