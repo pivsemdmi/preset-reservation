@@ -39,9 +39,7 @@ final class ProductsController extends AbstractApiController
             return $this->mappingFailed($error);
         }
 
-        $product        = new Products();
-        $product->name  = $input->name;
-        $product->price = $input->price;
+        $product = Products::newFreeProduct($input->name, $input->price);
 
         if (!$product->create()) {
             error_log((string) new \RuntimeException('Could not create product.'));

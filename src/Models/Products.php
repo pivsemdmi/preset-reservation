@@ -62,6 +62,20 @@ final class Products extends Model
     }
 
     /**
+     * @param int<0, max> $price
+     */
+    public static function newFreeProduct(string $name, int $price): self
+    {
+        $product = new self();
+
+        $product->name      = $name;
+        $product->price     = $price;
+        $product->preset_id = null;
+
+        return $product;
+    }
+
+    /**
      * @param  positive-int    $id
      * @throws ProductNotFound
      */
