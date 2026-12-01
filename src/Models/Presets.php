@@ -35,6 +35,11 @@ final class Presets extends Model
         return $preset instanceof self ? $preset : null;
     }
 
+    public function hasOneProduct(): bool
+    {
+        return $this->product_count === 1;
+    }
+
     public function initialize(): void
     {
         $this->hasMany('id', Products::class, 'preset_id', ['alias' => 'products']);

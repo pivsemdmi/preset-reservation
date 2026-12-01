@@ -210,7 +210,7 @@ final class ProductsController extends AbstractApiController
     {
         [$product, $preset] = $this->lockPresetProduct($id, $presetId);
 
-        if ($preset->product_count === 1) {
+        if ($preset->hasOneProduct()) {
             return $this->conflict('PRESET_REQUIRES_PRODUCTS');
         }
 
