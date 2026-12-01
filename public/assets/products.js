@@ -5,6 +5,8 @@ import { formatPrice } from './utils/formatPrice.js';
 const app = createApp({
     data() {
         return {
+            apiToken: '',
+            hasValidToken: false,
             productList: [],
             productPagination: {
                 page: 1,
@@ -26,13 +28,24 @@ const app = createApp({
         },
     },
 
-    mounted() {
-        this.loadProductList();
-    },
-
     methods: {
-        loadProductList(page) {
+        loadProducts(event) {
             if (this.isProductListLoading) return;
+
+            const token = new FormData(event.currentTarget).get('token').trim();
+
+            if (token !== this.apiToken) {
+                this.apiToken = token;
+                this.hasValidToken = false;
+                this.productList = [];
+                this.productListError = '';
+            }
+
+            return this.loadProductList(1);
+        },
+
+        loadProductList(page) {
+            if (!this.apiToken || this.isProductListLoading) return;
 
             return this._loadProductList(page);
         },
@@ -49,7 +62,8 @@ const app = createApp({
                 const response = await fetchProducts({
                     page,
                     per_page: this.productPagination.perPage,
-                });
+                }, this.apiToken);
+                if (isRotten()) return;
 
                 switch (response.status) {
                     case 200: {
@@ -63,6 +77,19 @@ const app = createApp({
                             total: payload.meta.total,
                             totalPages: payload.meta.total_pages,
                         };
+                        this.hasValidToken = true;
+                        return;
+                    }
+
+                    case 401: {
+                        this.hasValidToken = false;
+                        this.productListError = 'The API token is missing or invalid.';
+                        return;
+                    }
+
+                    case 403: {
+                        this.hasValidToken = false;
+                        this.productListError = 'Use a manager token to view products.';
                         return;
                     }
 
