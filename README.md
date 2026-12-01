@@ -9,7 +9,8 @@ You need Docker and the Docker Compose plugin. Run the commands from the project
 If `.env` is missing, copy `resources/.env.example`.
 
 ```sh
-cp resources/.env.example .env
+cp resources/.env.example .env &&
+cat .env
 ```
 
 ```sh
@@ -20,7 +21,7 @@ docker compose run --rm --no-deps app composer migrate &&
 docker compose up -d --wait
 ```
 
-Open <http://localhost:8080>.
+Open <http://localhost:8080>. Use either token for the catalog. Use the manager token for Products.
 
 Load demo data.
 
