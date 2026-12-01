@@ -10,10 +10,23 @@ const app = createApp({
 
     data() {
         return {
+            apiToken: '',
             previewPresetId: null,
         };
     },
     methods: {
+        loadCatalog(event) {
+            const token = new FormData(event.currentTarget).get('token').trim();
+
+            if (token && token === this.apiToken) {
+                this.refreshCatalog();
+                return;
+            }
+
+            this.closePreview();
+            this.apiToken = token;
+        },
+
         refreshCatalog() {
             this.$refs.catalog.refreshCatalog();
         },

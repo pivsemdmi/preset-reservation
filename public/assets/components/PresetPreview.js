@@ -5,6 +5,11 @@ export default {
     template: '#preset-preview-template',
 
     props: {
+        apiToken: {
+            type: String,
+            required: true,
+        },
+
         presetId: {
             type: Number,
             default: null,
@@ -62,7 +67,7 @@ export default {
             this.presetPreviewError = '';
 
             try {
-                const response = await fetchPreset(presetId);
+                const response = await fetchPreset(presetId, this.apiToken);
 
                 switch (response.status) {
                     case 200: {
@@ -95,7 +100,7 @@ export default {
             this.presetReservationError = '';
 
             try {
-                const response = await reservePreset(presetId);
+                const response = await reservePreset(presetId, this.apiToken);
                 if (isRotten()) return;
 
                 switch (response.status) {

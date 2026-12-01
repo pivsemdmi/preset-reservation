@@ -5,6 +5,11 @@ export default {
     template: '#preset-catalog-template',
 
     props: {
+        apiToken: {
+            type: String,
+            required: true,
+        },
+
         previewPresetId: {
             type: Number,
             default: null,
@@ -32,6 +37,7 @@ export default {
                 totalPages: 0,
             },
             catalogError: '',
+            hasValidToken: false,
             isCatalogLoading: false,
             loadCatalogRequestId: 0,
         };
@@ -65,7 +71,8 @@ export default {
                     sort: this.catalogSort.by,
                     direction: this.catalogSort.dir,
                     status: this.catalogFilter.status,
-                });
+                }, this.apiToken);
+                if (isRotten()) return;
 
                 switch (response.status) {
                     case 200: {
@@ -79,6 +86,13 @@ export default {
                             total: payload.meta.total,
                             totalPages: payload.meta.total_pages,
                         };
+                        this.hasValidToken = true;
+                        return;
+                    }
+
+                    case 401: {
+                        this.hasValidToken = false;
+                        this.catalogError = 'The API token is missing or invalid.';
                         return;
                     }
 

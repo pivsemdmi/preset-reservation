@@ -1,4 +1,6 @@
-export function fetchPresets(query) {
+import { fetchApi } from './fetchApi.js';
+
+export function fetchPresets(query, token) {
     const parameters = new URLSearchParams({
         page: query.page,
         per_page: query.per_page,
@@ -10,13 +12,13 @@ export function fetchPresets(query) {
         parameters.set('status', query.status);
     }
 
-    return fetch(`/api/presets?${parameters}`);
+    return fetchApi(`/api/presets?${parameters}`, token);
 }
 
-export function fetchPreset(id) {
-    return fetch(`/api/presets/${id}`);
+export function fetchPreset(id, token) {
+    return fetchApi(`/api/presets/${id}`, token);
 }
 
-export function reservePreset(id) {
-    return fetch(`/api/presets/${id}/reserve`, { method: 'POST' });
+export function reservePreset(id, token) {
+    return fetchApi(`/api/presets/${id}/reserve`, token, { method: 'POST' });
 }
