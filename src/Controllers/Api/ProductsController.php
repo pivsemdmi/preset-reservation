@@ -271,18 +271,11 @@ final class ProductsController extends AbstractApiController
      */
     private function lockPresetProduct(int $id, int $presetId): array
     {
-        $preset = Presets::findFirst([
-            'conditions' => 'id = :id:',
-            'bind'       => ['id' => $presetId],
-            'for_update' => true,
-        ]);
+        $preset = Presets::findFirstByIdForUpdate($presetId);
 
         $product = Products::requireFirstByIdForUpdate($id);
 
-        if (
-            !$preset instanceof Presets
-            || $product->preset_id !== $presetId
-        ) {
+        if ($preset === null || $product->preset_id !== $presetId) {
             throw new ProductMembershipChanged();
         }
 

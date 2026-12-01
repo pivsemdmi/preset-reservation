@@ -17,6 +17,20 @@ use Phalcon\Mvc\Model;
  */
 final class Presets extends Model
 {
+    /**
+     * @param positive-int $id
+     */
+    public static function findFirstByIdForUpdate(int $id): ?self
+    {
+        $preset = self::findFirst([
+            'conditions' => 'id = :id:',
+            'bind'       => ['id' => $id],
+            'for_update' => true,
+        ]);
+
+        return $preset instanceof self ? $preset : null;
+    }
+
     public function initialize(): void
     {
         $this->hasMany('id', Products::class, 'preset_id', ['alias' => 'products']);
