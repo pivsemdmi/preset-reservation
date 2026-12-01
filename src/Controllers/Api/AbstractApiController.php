@@ -61,10 +61,7 @@ abstract class AbstractApiController extends AbstractController
             $errors[$message->path()][] = (string) $message;
         }
 
-        return $this->json(422, [
-            'error'  => ['code' => 'VALIDATION_FAILED'],
-            'errors' => (object) $errors,
-        ]);
+        return $this->validationFailed($errors);
     }
 
     protected function methodNotAllowed(string $allow): ResponseInterface
@@ -95,6 +92,17 @@ abstract class AbstractApiController extends AbstractController
     {
         return $this->json(422, [
             'error' => ['code' => 'PAGE_OUT_OF_RANGE'],
+        ]);
+    }
+
+    /**
+     * @param array<string, list<string>> $errors
+     */
+    protected function validationFailed(array $errors): ResponseInterface
+    {
+        return $this->json(422, [
+            'error'  => ['code' => 'VALIDATION_FAILED'],
+            'errors' => (object) $errors,
         ]);
     }
 
