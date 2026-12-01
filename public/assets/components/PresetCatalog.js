@@ -37,6 +37,14 @@ export default {
         };
     },
 
+    computed: {
+        getListStatus() {
+            if (this.catalogPresets.length > 0) return 'table';
+
+            return this.isCatalogLoading ? 'loading' : 'empty';
+        },
+    },
+
     mounted() {
         this.loadCatalog();
     },
