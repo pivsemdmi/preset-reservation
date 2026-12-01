@@ -10,6 +10,7 @@ use App\Exceptions\Controllers\ProductDeletionFailed;
 use App\Exceptions\Controllers\ProductMembershipChanged;
 use App\Exceptions\Controllers\ProductPresetReserved;
 use App\Exceptions\Controllers\ProductUpdateFailed;
+use App\Exceptions\Models\PresetProductTotalPriceUpdateFailed;
 use App\Exceptions\Models\ProductNotFound;
 use App\Input\Controllers\Api\ProductsCreateInput;
 use App\Input\Controllers\Api\ProductsIndexInput;
@@ -172,6 +173,10 @@ final class ProductsController extends AbstractApiController
             return $this->conflict('PRODUCT_MEMBERSHIP_CHANGED');
         } catch (ProductPresetReserved) {
             return $this->conflict('PRESET_IS_IMMUTABLE');
+        } catch (PresetProductTotalPriceUpdateFailed $error) {
+            error_log((string) $error);
+
+            return $this->internalError();
         } catch (ProductUpdateFailed $error) {
             error_log((string) $error);
 
@@ -313,8 +318,9 @@ final class ProductsController extends AbstractApiController
     }
 
     /**
-     * @param  positive-int             $id
-     * @param  positive-int             $presetId
+     * @param  positive-int                        $id
+     * @param  positive-int                        $presetId
+     * @throws PresetProductTotalPriceUpdateFailed
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
      * @throws ProductPresetReserved
@@ -330,7 +336,7 @@ final class ProductsController extends AbstractApiController
         $this->saveProductUpdate($product, $input);
 
         if ($product->hasUpdatedPrice()) {
-            $this->updatePresetTotalPrice($presetId);
+            Presets::updateProductTotalPriceById($this->db, $presetId);
         }
 
         return $this->updated(['data' => $this->getProductResponseData($product)]);
@@ -351,23 +357,6 @@ final class ProductsController extends AbstractApiController
 
         if (!$updated) {
             throw ProductDeletionFailed::totalsUpdateFailed();
-        }
-    }
-
-    /**
-     * @throws ProductUpdateFailed
-     */
-    private function updatePresetTotalPrice(int $presetId): void
-    {
-        $updated = $this->db->execute(
-            'UPDATE presets
-             SET total_price = (SELECT SUM(price) FROM products WHERE preset_id = ?)
-             WHERE id = ?',
-            [$presetId, $presetId],
-        );
-
-        if (!$updated) {
-            throw ProductUpdateFailed::totalUpdateFailed();
         }
     }
 }

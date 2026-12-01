@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Exceptions\Models\PresetProductTotalPriceUpdateFailed;
+use Phalcon\Db\Adapter\AdapterInterface;
 use Phalcon\Mvc\Model;
 
 /**
@@ -48,5 +50,23 @@ final class Presets extends Model
     public function isReserved(): bool
     {
         return $this->status === self::STATUS_RESERVED;
+    }
+
+    /**
+     * @param  positive-int                        $presetId
+     * @throws PresetProductTotalPriceUpdateFailed
+     */
+    public static function updateProductTotalPriceById(AdapterInterface $db, int $presetId): void
+    {
+        $updated = $db->execute(
+            'UPDATE presets
+             SET total_price = (SELECT SUM(price) FROM products WHERE preset_id = ?)
+             WHERE id = ?',
+            [$presetId, $presetId],
+        );
+
+        if (!$updated) {
+            throw PresetProductTotalPriceUpdateFailed::forPreset($presetId);
+        }
     }
 }
