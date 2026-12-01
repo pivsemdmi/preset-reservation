@@ -7,6 +7,7 @@ namespace App\Controllers\Api;
 use App\Exceptions\Controllers\InvalidRequestData;
 use App\Exceptions\Controllers\PageOutOfRange;
 use App\Exceptions\Controllers\ProductDeletionFailed;
+use App\Exceptions\Controllers\ProductNotFound;
 use App\Input\Controllers\Api\ProductsCreateInput;
 use App\Input\Controllers\Api\ProductsIndexInput;
 use App\Models\Presets;
@@ -78,6 +79,8 @@ final class ProductsController extends AbstractApiController
                     ? $this->deleteFreeProduct($id)
                     : $this->deletePresetProduct($id, $presetId),
             );
+        } catch (ProductNotFound) {
+            return $this->notFound();
         } catch (ProductDeletionFailed $error) {
             error_log((string) $error);
 
@@ -130,6 +133,7 @@ final class ProductsController extends AbstractApiController
 
     /**
      * @throws ProductDeletionFailed
+     * @throws ProductNotFound
      */
     private function deleteFreeProduct(string $id): ResponseInterface
     {
@@ -140,7 +144,7 @@ final class ProductsController extends AbstractApiController
         ]);
 
         if (!$product instanceof Products) {
-            return $this->notFound();
+            throw new ProductNotFound();
         }
 
         if ($product->preset_id !== null) {
@@ -156,6 +160,7 @@ final class ProductsController extends AbstractApiController
 
     /**
      * @throws ProductDeletionFailed
+     * @throws ProductNotFound
      */
     private function deletePresetProduct(string $id, int $presetId): ResponseInterface
     {
@@ -172,7 +177,7 @@ final class ProductsController extends AbstractApiController
         ]);
 
         if (!$product instanceof Products) {
-            return $this->notFound();
+            throw new ProductNotFound();
         }
 
         if (
