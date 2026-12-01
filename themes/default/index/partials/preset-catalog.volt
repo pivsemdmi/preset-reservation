@@ -64,7 +64,7 @@
         </table>
     </div>
 
-    <nav v-if="catalogPagination.total > 0" aria-label="Preset pages">
+    <nav v-if="catalogPresets.length > 0 && catalogPagination.total > 0" aria-label="Preset pages">
         <ul class="pagination pagination-sm justify-content-end">
             <li class="page-item" :class="{ disabled: isCatalogLoading || catalogPagination.page <= 1 }"><button type="button" class="page-link" :disabled="isCatalogLoading || catalogPagination.page <= 1" @click="loadCatalog(catalogPagination.page - 1)">Previous</button></li>
             <li class="page-item disabled"><span class="page-link">Page [[ catalogPagination.page ]] of [[ catalogPagination.totalPages ]]</span></li>
