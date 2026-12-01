@@ -82,7 +82,7 @@ final class PresetsController extends AbstractApiController
 
         $updated = $this->db->execute(
             'UPDATE presets SET status = ? WHERE id = ? AND status = ?',
-            ['reserved', $id, 'available'],
+            [Presets::STATUS_RESERVED, $id, Presets::STATUS_AVAILABLE],
         );
 
         if (!$updated) {
@@ -93,7 +93,7 @@ final class PresetsController extends AbstractApiController
             return $this->ok([
                 'data' => [
                     'id'     => (int) $id,
-                    'status' => 'reserved',
+                    'status' => Presets::STATUS_RESERVED,
                 ],
             ]);
         }

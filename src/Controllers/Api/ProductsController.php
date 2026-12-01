@@ -275,7 +275,7 @@ final class ProductsController extends AbstractApiController
             throw new ProductMembershipChanged();
         }
 
-        if ($preset->status === 'reserved') {
+        if ($preset->status === Presets::STATUS_RESERVED) {
             throw new ProductPresetReserved();
         }
 

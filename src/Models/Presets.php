@@ -17,6 +17,10 @@ use Phalcon\Mvc\Model;
  */
 final class Presets extends Model
 {
+    public const string STATUS_AVAILABLE = 'available';
+
+    public const string STATUS_RESERVED = 'reserved';
+
     /**
      * @param positive-int $id
      */
