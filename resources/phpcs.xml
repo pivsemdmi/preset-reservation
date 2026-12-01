@@ -61,6 +61,7 @@
     </rule>
     <rule ref="Squiz.NamingConventions.ValidVariableName">
         <exclude name="Squiz.NamingConventions.ValidVariableName.PrivateNoUnderscore"/>
+        <exclude name="Squiz.NamingConventions.ValidVariableName.MemberNotCamelCaps"/>
         <exclude-pattern>*/src/Models/Presets.php</exclude-pattern>
     </rule>
     <rule ref="Generic.Files.LineLength">
