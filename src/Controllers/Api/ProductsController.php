@@ -8,11 +8,11 @@ use App\Exceptions\Controllers\InvalidRequestData;
 use App\Exceptions\Controllers\PageOutOfRange;
 use App\Exceptions\Controllers\ProductMembershipChanged;
 use App\Exceptions\Controllers\ProductPresetReserved;
-use App\Exceptions\Controllers\ProductUpdateFailed;
 use App\Exceptions\Models\PresetProductTotalPriceUpdateFailed;
 use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
 use App\Exceptions\Models\ProductDeletionFailed;
 use App\Exceptions\Models\ProductNotFound;
+use App\Exceptions\Models\ProductUpdateFailed;
 use App\Input\Controllers\Api\ProductsCreateInput;
 use App\Input\Controllers\Api\ProductsIndexInput;
 use App\Input\Controllers\Api\ProductsUpdateInput;
@@ -297,9 +297,7 @@ final class ProductsController extends AbstractApiController
             $input->price,
         );
 
-        if (!$product->update()) {
-            throw ProductUpdateFailed::updateFailed();
-        }
+        $product->updateOrFail();
     }
 
     /**

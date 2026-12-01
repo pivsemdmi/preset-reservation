@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Exceptions\Models\ProductDeletionFailed;
 use App\Exceptions\Models\ProductNotFound;
+use App\Exceptions\Models\ProductUpdateFailed;
 use Phalcon\Mvc\Model;
 
 /**
@@ -118,5 +119,15 @@ final class Products extends Model
     public static function requireFirstByIdForUpdate(int $id): self
     {
         return self::findFirstByIdForUpdate($id) ?? throw ProductNotFound::byId($id);
+    }
+
+    /**
+     * @throws ProductUpdateFailed
+     */
+    public function updateOrFail(): void
+    {
+        if (!$this->update()) {
+            throw ProductUpdateFailed::updateFailed();
+        }
     }
 }

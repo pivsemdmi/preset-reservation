@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Exceptions\Controllers;
+namespace App\Exceptions\Models;
 
 final class ProductUpdateFailed extends \RuntimeException
 {
