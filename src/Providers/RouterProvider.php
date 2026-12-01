@@ -89,11 +89,15 @@ final class RouterProvider implements ServiceProviderInterface
         $api->add($productPath, [
             'controller' => 'index',
             'action'     => 'methodNotAllowed',
-            'allow'      => 'GET',
+            'allow'      => 'GET, POST',
         ]);
         $api->addGet($productPath, [
             'controller' => 'products',
             'action'     => 'index',
+        ]);
+        $api->addPost($productPath, [
+            'controller' => 'products',
+            'action'     => 'create',
         ]);
     }
 

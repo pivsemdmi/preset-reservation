@@ -18,6 +18,14 @@ abstract class AbstractApiController extends AbstractController
         ]);
     }
 
+    /**
+     * @param array<string, mixed> $content
+     */
+    protected function created(array $content): ResponseInterface
+    {
+        return $this->json(201, $content);
+    }
+
     protected function forbidden(): ResponseInterface
     {
         return $this->json(403, [
