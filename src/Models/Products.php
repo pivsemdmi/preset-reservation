@@ -40,9 +40,25 @@ final class Products extends Model
         return $product instanceof self ? $product : null;
     }
 
+    /**
+     * @param positive-int $presetId
+     */
+    public function hasPresetId(int $presetId): bool
+    {
+        return $this->preset_id === $presetId;
+    }
+
     public function initialize(): void
     {
         $this->belongsTo('preset_id', Presets::class, 'id', ['alias' => 'preset']);
+    }
+
+    /**
+     * @phpstan-assert-if-true null $this->preset_id
+     */
+    public function isFree(): bool
+    {
+        return $this->preset_id === null;
     }
 
     /**

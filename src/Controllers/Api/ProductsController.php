@@ -71,12 +71,10 @@ final class ProductsController extends AbstractApiController
         try {
             $product = Products::requireFirstById($productId);
 
-            $presetId = $product->preset_id;
-
             return $this->transaction(
-                fn (): ResponseInterface => $presetId === null
+                fn (): ResponseInterface => $product->isFree()
                     ? $this->deleteFreeProduct($productId)
-                    : $this->deletePresetProduct($productId, $presetId),
+                    : $this->deletePresetProduct($productId, $product->preset_id),
             );
         } catch (ProductNotFound) {
             return $this->notFound();
@@ -165,12 +163,10 @@ final class ProductsController extends AbstractApiController
         try {
             $product = Products::requireFirstById($productId);
 
-            $presetId = $product->preset_id;
-
             return $this->transaction(
-                fn (): ResponseInterface => $presetId === null
+                fn (): ResponseInterface => $product->isFree()
                     ? $this->updateFreeProduct($productId, $input)
-                    : $this->updatePresetProduct($productId, $presetId, $input),
+                    : $this->updatePresetProduct($productId, $product->preset_id, $input),
             );
         } catch (ProductNotFound) {
             return $this->notFound();
@@ -254,7 +250,7 @@ final class ProductsController extends AbstractApiController
     {
         $product = Products::requireFirstByIdForUpdate($id);
 
-        if ($product->preset_id !== null) {
+        if (!$product->isFree()) {
             throw new ProductMembershipChanged();
         }
 
@@ -275,7 +271,7 @@ final class ProductsController extends AbstractApiController
 
         $product = Products::requireFirstByIdForUpdate($id);
 
-        if ($preset === null || $product->preset_id !== $presetId) {
+        if ($preset === null || !$product->hasPresetId($presetId)) {
             throw new ProductMembershipChanged();
         }
 
