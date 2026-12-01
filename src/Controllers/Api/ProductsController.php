@@ -252,15 +252,7 @@ final class ProductsController extends AbstractApiController
      */
     private function lockFreeProduct(int $id): Products
     {
-        $product = Products::findFirst([
-            'conditions' => 'id = :id:',
-            'bind'       => ['id' => $id],
-            'for_update' => true,
-        ]);
-
-        if (!$product instanceof Products) {
-            throw ProductNotFound::byId($id);
-        }
+        $product = Products::requireFirstByIdForUpdate($id);
 
         if ($product->preset_id !== null) {
             throw new ProductMembershipChanged();
@@ -285,15 +277,7 @@ final class ProductsController extends AbstractApiController
             'for_update' => true,
         ]);
 
-        $product = Products::findFirst([
-            'conditions' => 'id = :id:',
-            'bind'       => ['id' => $id],
-            'for_update' => true,
-        ]);
-
-        if (!$product instanceof Products) {
-            throw ProductNotFound::byId($id);
-        }
+        $product = Products::requireFirstByIdForUpdate($id);
 
         if (
             !$preset instanceof Presets

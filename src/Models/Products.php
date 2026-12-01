@@ -26,6 +26,20 @@ final class Products extends Model
         return $product instanceof self ? $product : null;
     }
 
+    /**
+     * @param positive-int $id
+     */
+    public static function findFirstByIdForUpdate(int $id): ?self
+    {
+        $product = self::findFirst([
+            'conditions' => 'id = :id:',
+            'bind'       => ['id' => $id],
+            'for_update' => true,
+        ]);
+
+        return $product instanceof self ? $product : null;
+    }
+
     public function initialize(): void
     {
         $this->belongsTo('preset_id', Presets::class, 'id', ['alias' => 'preset']);
@@ -38,5 +52,14 @@ final class Products extends Model
     public static function requireFirstById(int $id): self
     {
         return self::findFirstById($id) ?? throw ProductNotFound::byId($id);
+    }
+
+    /**
+     * @param  positive-int    $id
+     * @throws ProductNotFound
+     */
+    public static function requireFirstByIdForUpdate(int $id): self
+    {
+        return self::findFirstByIdForUpdate($id) ?? throw ProductNotFound::byId($id);
     }
 }
