@@ -54,18 +54,18 @@ final class ProductsController extends AbstractApiController
 
     public function deleteAction(string $id): ResponseInterface
     {
+        $productId = $this->filterModelId($id);
+
+        if ($productId === false) {
+            return $this->notFound();
+        }
+
         if (!$this->authentication->isAuthenticated()) {
             return $this->unauthenticated();
         }
 
         if (!$this->authentication->hasManagerRole()) {
             return $this->forbidden();
-        }
-
-        $productId = $this->filterModelId($id);
-
-        if ($productId === false) {
-            return $this->notFound();
         }
 
         $product = Products::findFirst([
@@ -143,18 +143,18 @@ final class ProductsController extends AbstractApiController
 
     public function updateAction(string $id): ResponseInterface
     {
+        $productId = $this->filterModelId($id);
+
+        if ($productId === false) {
+            return $this->notFound();
+        }
+
         if (!$this->authentication->isAuthenticated()) {
             return $this->unauthenticated();
         }
 
         if (!$this->authentication->hasManagerRole()) {
             return $this->forbidden();
-        }
-
-        $productId = $this->filterModelId($id);
-
-        if ($productId === false) {
-            return $this->notFound();
         }
 
         try {
