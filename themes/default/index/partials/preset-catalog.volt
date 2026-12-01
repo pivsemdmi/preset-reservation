@@ -1,4 +1,6 @@
 <template id="preset-catalog-template">
+    <p v-if="catalogError" class="alert alert-danger" role="alert">[[ catalogError ]]</p>
+
     <div class="row g-3 mt-0 mb-4">
         <div class="col-sm">
             <label class="form-label" for="status">Status</label>
@@ -24,7 +26,6 @@
         </div>
     </div>
 
-    <p v-if="catalogError" class="alert alert-danger" role="alert">[[ catalogError ]]</p>
     <p v-if="getListStatus === 'loading'" class="text-body-secondary" role="status">Loading presets…</p>
     <p v-if="getListStatus === 'empty'" class="text-body-secondary">No presets found.</p>
 
