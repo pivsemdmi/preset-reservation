@@ -6,12 +6,12 @@ namespace App\Controllers\Api;
 
 use App\Exceptions\Controllers\InvalidRequestData;
 use App\Exceptions\Controllers\PageOutOfRange;
-use App\Exceptions\Controllers\ProductDeletionFailed;
 use App\Exceptions\Controllers\ProductMembershipChanged;
 use App\Exceptions\Controllers\ProductPresetReserved;
 use App\Exceptions\Controllers\ProductUpdateFailed;
 use App\Exceptions\Models\PresetProductTotalPriceUpdateFailed;
 use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
+use App\Exceptions\Models\ProductDeletionFailed;
 use App\Exceptions\Models\ProductNotFound;
 use App\Input\Controllers\Api\ProductsCreateInput;
 use App\Input\Controllers\Api\ProductsIndexInput;
@@ -199,9 +199,7 @@ final class ProductsController extends AbstractApiController
     {
         $product = $this->lockFreeProduct($id);
 
-        if (!$product->delete()) {
-            throw ProductDeletionFailed::deleteFailed();
-        }
+        $product->deleteOrFail();
 
         return $this->deleted(['data' => ['id' => $product->id]]);
     }
@@ -223,9 +221,7 @@ final class ProductsController extends AbstractApiController
             return $this->conflict('PRESET_REQUIRES_PRODUCTS');
         }
 
-        if (!$product->delete()) {
-            throw ProductDeletionFailed::deleteFailed();
-        }
+        $product->deleteOrFail();
 
         Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
 

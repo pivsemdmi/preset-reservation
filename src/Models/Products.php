@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Exceptions\Models\ProductDeletionFailed;
 use App\Exceptions\Models\ProductNotFound;
 use Phalcon\Mvc\Model;
 
@@ -25,6 +26,16 @@ final class Products extends Model
     ): void {
         $this->name  = $name ?? $this->name;
         $this->price = $price ?? $this->price;
+    }
+
+    /**
+     * @throws ProductDeletionFailed
+     */
+    public function deleteOrFail(): void
+    {
+        if (!$this->delete()) {
+            throw ProductDeletionFailed::deleteFailed();
+        }
     }
 
     /**
