@@ -285,8 +285,10 @@ final class ProductsController extends AbstractApiController
      */
     private function saveProductUpdate(Products $product, ProductsUpdateInput $input): void
     {
-        $product->name  = $input->name ?? $product->name;
-        $product->price = $input->price ?? $product->price;
+        $product->applyUpdate(
+            $input->name,
+            $input->price,
+        );
 
         if (!$product->update()) {
             throw ProductUpdateFailed::updateFailed();

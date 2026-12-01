@@ -17,6 +17,17 @@ use Phalcon\Mvc\Model;
 final class Products extends Model
 {
     /**
+     * @param int<0, max>|null $price
+     */
+    public function applyUpdate(
+        ?string $name,
+        ?int $price,
+    ): void {
+        $this->name  = $name ?? $this->name;
+        $this->price = $price ?? $this->price;
+    }
+
+    /**
      * @param positive-int $id
      */
     public static function findFirstById(int $id): ?self
