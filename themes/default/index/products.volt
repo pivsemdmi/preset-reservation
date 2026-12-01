@@ -5,7 +5,7 @@
     <p v-if="isProductListLoading" class="text-body-secondary" :class="{ 'visually-hidden': productList.length > 0 }" role="status">Loading products…</p>
     <p v-if="!isProductListLoading && !productListError && productList.length === 0" class="text-body-secondary">No products found.</p>
 
-    <div class="table-responsive" v-if="!productListError && productList.length > 0" :class="{ 'opacity-50': isProductListLoading }" :aria-busy="isProductListLoading">
+    <div class="table-responsive" v-if="productList.length > 0" :class="{ 'opacity-50': isProductListLoading }" :aria-busy="isProductListLoading">
         <table class="table align-middle">
             <thead>
                 <tr>
