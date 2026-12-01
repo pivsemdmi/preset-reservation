@@ -201,6 +201,16 @@ final class ProductsController extends AbstractApiController
             throw ProductDeletionFailed::deleteFailed();
         }
 
+        $this->updatePresetProductTotals($presetId);
+
+        return $this->deleted(['data' => ['id' => $product->id]]);
+    }
+
+    /**
+     * @throws ProductDeletionFailed
+     */
+    private function updatePresetProductTotals(int $presetId): void
+    {
         $updated = $this->db->execute(
             'UPDATE presets
              SET total_price = (SELECT SUM(price) FROM products WHERE preset_id = ?),
@@ -212,7 +222,5 @@ final class ProductsController extends AbstractApiController
         if (!$updated) {
             throw ProductDeletionFailed::totalsUpdateFailed();
         }
-
-        return $this->deleted(['data' => ['id' => $product->id]]);
     }
 }
