@@ -6,8 +6,10 @@ namespace App\Controllers\Api;
 
 use App\Exceptions\Controllers\InvalidRequestData;
 use App\Exceptions\Controllers\PageOutOfRange;
+use App\Exceptions\Controllers\ProductDeletionFailed;
 use App\Input\Controllers\Api\ProductsCreateInput;
 use App\Input\Controllers\Api\ProductsIndexInput;
+use App\Models\Presets;
 use App\Models\Products;
 use CuyZ\Valinor\Mapper\MappingError;
 use Phalcon\Http\ResponseInterface;
@@ -52,6 +54,44 @@ final class ProductsController extends AbstractApiController
         ]);
     }
 
+    public function deleteAction(string $id): ResponseInterface
+    {
+        if (!$this->authentication->isAuthenticated()) {
+            return $this->unauthenticated();
+        }
+
+        if (!$this->authentication->hasManagerRole()) {
+            return $this->forbidden();
+        }
+
+        if (!is_numeric($id)) {
+            return $this->notFound();
+        }
+
+        $product = Products::findFirst([
+            'conditions' => 'id = :id:',
+            'bind'       => ['id' => $id],
+        ]);
+
+        if (!$product instanceof Products) {
+            return $this->notFound();
+        }
+
+        $presetId = $product->preset_id;
+
+        try {
+            return $this->transaction(
+                fn (): ResponseInterface => $presetId === null
+                    ? $this->deleteFreeProduct($id)
+                    : $this->deletePresetProduct($id, $presetId),
+            );
+        } catch (ProductDeletionFailed $error) {
+            error_log((string) $error);
+
+            return $this->internalError();
+        }
+    }
+
     public function indexAction(): ResponseInterface
     {
         if (!$this->authentication->isAuthenticated()) {
@@ -93,5 +133,86 @@ final class ProductsController extends AbstractApiController
                 'total_pages' => $paginate->getLast(),
             ],
         ]);
+    }
+
+    /**
+     * @throws ProductDeletionFailed
+     */
+    private function deleteFreeProduct(string $id): ResponseInterface
+    {
+        $product = Products::findFirst([
+            'conditions' => 'id = :id:',
+            'bind'       => ['id' => $id],
+            'for_update' => true,
+        ]);
+
+        if (!$product instanceof Products) {
+            return $this->notFound();
+        }
+
+        if ($product->preset_id !== null) {
+            return $this->conflict('PRODUCT_MEMBERSHIP_CHANGED');
+        }
+
+        if (!$product->delete()) {
+            throw ProductDeletionFailed::deleteFailed();
+        }
+
+        return $this->deleted(['data' => ['id' => $product->id]]);
+    }
+
+    /**
+     * @throws ProductDeletionFailed
+     */
+    private function deletePresetProduct(string $id, int $presetId): ResponseInterface
+    {
+        $preset = Presets::findFirst([
+            'conditions' => 'id = :id:',
+            'bind'       => ['id' => $presetId],
+            'for_update' => true,
+        ]);
+
+        $product = Products::findFirst([
+            'conditions' => 'id = :id:',
+            'bind'       => ['id' => $id],
+            'for_update' => true,
+        ]);
+
+        if (!$product instanceof Products) {
+            return $this->notFound();
+        }
+
+        if (
+            !$preset instanceof Presets
+            || $product->preset_id !== $presetId
+        ) {
+            return $this->conflict('PRODUCT_MEMBERSHIP_CHANGED');
+        }
+
+        if ($preset->status === 'reserved') {
+            return $this->conflict('PRESET_IS_IMMUTABLE');
+        }
+
+        if ($preset->product_count === 1) {
+            return $this->conflict('PRESET_REQUIRES_PRODUCTS');
+        }
+
+        if (!$product->delete()) {
+            throw ProductDeletionFailed::deleteFailed();
+        }
+
+        $updated = $this->db->execute(
+            'UPDATE presets
+             SET total_price = (SELECT SUM(price) FROM products WHERE preset_id = ?),
+                 product_count = (SELECT COUNT(*) FROM products WHERE preset_id = ?)
+             WHERE id = ?',
+            [$presetId, $presetId, $presetId],
+        );
+
+        if (!$updated) {
+            throw ProductDeletionFailed::totalsUpdateFailed();
+        }
+
+        return $this->deleted(['data' => ['id' => $product->id]]);
     }
 }

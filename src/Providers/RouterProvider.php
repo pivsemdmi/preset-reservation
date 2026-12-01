@@ -99,6 +99,17 @@ final class RouterProvider implements ServiceProviderInterface
             'controller' => 'products',
             'action'     => 'create',
         ]);
+
+        $productDetailPath = $productPath . '/{id:[1-9][0-9]*}';
+        $api->add($productDetailPath, [
+            'controller' => 'index',
+            'action'     => 'methodNotAllowed',
+            'allow'      => 'DELETE',
+        ]);
+        $api->addDelete($productDetailPath, [
+            'controller' => 'products',
+            'action'     => 'delete',
+        ]);
     }
 
     private static function registerWebRoutes(Group $web): void
