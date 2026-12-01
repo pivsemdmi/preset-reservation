@@ -39,4 +39,9 @@ final class Presets extends Model
     {
         $this->hasMany('id', Products::class, 'preset_id', ['alias' => 'products']);
     }
+
+    public function isReserved(): bool
+    {
+        return $this->status === self::STATUS_RESERVED;
+    }
 }
