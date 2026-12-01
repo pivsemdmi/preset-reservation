@@ -16,6 +16,10 @@ final class PresetsController extends AbstractApiController
 {
     public function indexAction(): ResponseInterface
     {
+        if (!$this->authentication->isAuthenticated()) {
+            return $this->unauthenticated();
+        }
+
         try {
             $query = $this->mapInput(PresetsIndexInput::class);
         } catch (InvalidRequestData) {
@@ -72,6 +76,10 @@ final class PresetsController extends AbstractApiController
 
     public function reserveAction(string $id): ResponseInterface
     {
+        if (!$this->authentication->isAuthenticated()) {
+            return $this->unauthenticated();
+        }
+
         $updated = $this->db->execute(
             'UPDATE presets SET status = ? WHERE id = ? AND status = ?',
             ['reserved', $id, 'available'],
@@ -104,6 +112,10 @@ final class PresetsController extends AbstractApiController
 
     public function showAction(string $id): ResponseInterface
     {
+        if (!$this->authentication->isAuthenticated()) {
+            return $this->unauthenticated();
+        }
+
         $preset = Presets::findFirst([
             'conditions' => 'id = :id:',
             'bind'       => ['id' => $id],

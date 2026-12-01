@@ -95,6 +95,15 @@ abstract class AbstractApiController extends AbstractController
         ]);
     }
 
+    protected function unauthenticated(): ResponseInterface
+    {
+        $this->response->setHeader('WWW-Authenticate', 'Bearer');
+
+        return $this->json(401, [
+            'error' => ['code' => 'UNAUTHENTICATED'],
+        ]);
+    }
+
     /**
      * @param array<string, list<string>> $errors
      */

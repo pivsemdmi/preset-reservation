@@ -15,6 +15,10 @@ final class ProductsController extends AbstractApiController
 {
     public function indexAction(): ResponseInterface
     {
+        if (!$this->authentication->isAuthenticated()) {
+            return $this->unauthenticated();
+        }
+
         try {
             $query = $this->mapInput(ProductsIndexInput::class);
         } catch (InvalidRequestData) {
