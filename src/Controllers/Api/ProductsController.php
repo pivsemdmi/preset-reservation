@@ -19,6 +19,10 @@ final class ProductsController extends AbstractApiController
             return $this->unauthenticated();
         }
 
+        if (!$this->authentication->hasManagerRole()) {
+            return $this->forbidden();
+        }
+
         try {
             $query = $this->mapInput(ProductsIndexInput::class);
         } catch (InvalidRequestData) {

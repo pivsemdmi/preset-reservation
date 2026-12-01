@@ -18,6 +18,13 @@ abstract class AbstractApiController extends AbstractController
         ]);
     }
 
+    protected function forbidden(): ResponseInterface
+    {
+        return $this->json(403, [
+            'error' => ['code' => 'FORBIDDEN'],
+        ]);
+    }
+
     protected function internalError(): ResponseInterface
     {
         return $this->json(500, [

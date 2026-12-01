@@ -14,6 +14,14 @@ final class AuthenticationPlugin extends Injectable
     ) {
     }
 
+    public function hasManagerRole(): bool
+    {
+        $token = $this->getBearerToken();
+
+        return $token !== null
+            && hash_equals($this->managerToken, $token);
+    }
+
     public function isAuthenticated(): bool
     {
         $token = $this->getBearerToken();
