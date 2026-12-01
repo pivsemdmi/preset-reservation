@@ -9,6 +9,7 @@ use App\Exceptions\Controllers\PageOutOfRange;
 use App\Exceptions\Controllers\ProductDeletionFailed;
 use App\Exceptions\Controllers\ProductMembershipChanged;
 use App\Exceptions\Controllers\ProductNotFound;
+use App\Exceptions\Controllers\ProductPresetReserved;
 use App\Input\Controllers\Api\ProductsCreateInput;
 use App\Input\Controllers\Api\ProductsIndexInput;
 use App\Models\Presets;
@@ -84,6 +85,8 @@ final class ProductsController extends AbstractApiController
             return $this->notFound();
         } catch (ProductMembershipChanged) {
             return $this->conflict('PRODUCT_MEMBERSHIP_CHANGED');
+        } catch (ProductPresetReserved) {
+            return $this->conflict('PRESET_IS_IMMUTABLE');
         } catch (ProductDeletionFailed $error) {
             error_log((string) $error);
 
@@ -166,6 +169,7 @@ final class ProductsController extends AbstractApiController
      * @throws ProductDeletionFailed
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
+     * @throws ProductPresetReserved
      */
     private function deletePresetProduct(string $id, int $presetId): ResponseInterface
     {
@@ -193,7 +197,7 @@ final class ProductsController extends AbstractApiController
         }
 
         if ($preset->status === 'reserved') {
-            return $this->conflict('PRESET_IS_IMMUTABLE');
+            throw new ProductPresetReserved();
         }
 
         if ($preset->product_count === 1) {
