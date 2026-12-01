@@ -329,7 +329,7 @@ final class ProductsController extends AbstractApiController
 
         $this->saveProductUpdate($product, $input);
 
-        if ($product->hasUpdated('price')) {
+        if ($product->hasUpdatedPrice()) {
             $this->updatePresetTotalPrice($presetId);
         }
 

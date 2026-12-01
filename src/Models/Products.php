@@ -59,6 +59,11 @@ final class Products extends Model
         return $this->preset_id === $presetId;
     }
 
+    public function hasUpdatedPrice(): bool
+    {
+        return $this->hasUpdated('price');
+    }
+
     public function initialize(): void
     {
         $this->belongsTo('preset_id', Presets::class, 'id', ['alias' => 'preset']);
