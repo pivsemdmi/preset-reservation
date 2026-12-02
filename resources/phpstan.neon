@@ -13,7 +13,6 @@ parameters:
             tooWideImplicitThrowType: true
         implicitThrows: false
         uncheckedExceptionClasses:
-            - RuntimeException
             - LogicException
             - PHPUnit\Framework\ExpectationFailedException
     excludePaths:
