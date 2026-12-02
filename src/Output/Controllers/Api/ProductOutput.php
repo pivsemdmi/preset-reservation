@@ -13,8 +13,10 @@ use App\Models\Products;
  *     price:     int<0, max>,
  *     preset_id: int|null,
  * }
+ *
+ * @implements OutputInterface<ProductData>
  */
-final readonly class ProductOutput
+final readonly class ProductOutput implements OutputInterface
 {
     /**
      * @param int<0, max> $price
@@ -40,6 +42,7 @@ final readonly class ProductOutput
     /**
      * @return ProductData
      */
+    #[\Override]
     public function toArray(): array
     {
         return [

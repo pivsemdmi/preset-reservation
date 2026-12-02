@@ -19,6 +19,7 @@ use App\Input\Controllers\Api\ProductsIndexInput;
 use App\Input\Controllers\Api\ProductsUpdateInput;
 use App\Models\Presets;
 use App\Models\Products;
+use App\Output\Controllers\Api\ItemResponseOutput;
 use App\Output\Controllers\Api\ProductOutput;
 use CuyZ\Valinor\Mapper\MappingError;
 use Phalcon\Http\ResponseInterface;
@@ -189,9 +190,9 @@ final class ProductsController extends AbstractApiController
             throw ProductCreationFailed::createFailed();
         }
 
-        return $this->created([
-            'data' => ProductOutput::fromModel($product)->toArray(),
-        ]);
+        $output = new ItemResponseOutput(ProductOutput::fromModel($product));
+
+        return $this->created($output->toArray());
     }
 
     /**
@@ -301,9 +302,9 @@ final class ProductsController extends AbstractApiController
 
         $this->saveProductUpdate($product, $input);
 
-        return $this->updated([
-            'data' => ProductOutput::fromModel($product)->toArray(),
-        ]);
+        $output = new ItemResponseOutput(ProductOutput::fromModel($product));
+
+        return $this->updated($output->toArray());
     }
 
     /**
@@ -328,8 +329,8 @@ final class ProductsController extends AbstractApiController
             Presets::updateProductTotalPriceById($this->db, $presetId);
         }
 
-        return $this->updated([
-            'data' => ProductOutput::fromModel($product)->toArray(),
-        ]);
+        $output = new ItemResponseOutput(ProductOutput::fromModel($product));
+
+        return $this->updated($output->toArray());
     }
 }

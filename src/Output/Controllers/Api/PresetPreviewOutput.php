@@ -18,8 +18,10 @@ use Phalcon\Mvc\Model\ResultsetInterface;
  *     price:         int<0, max>,
  *     products:      list<PresetPreviewProductData>,
  * }
+ *
+ * @implements OutputInterface<PresetPreviewData>
  */
-final readonly class PresetPreviewOutput
+final readonly class PresetPreviewOutput implements OutputInterface
 {
     /**
      * @param int<0, max>                      $productCount
@@ -58,6 +60,7 @@ final readonly class PresetPreviewOutput
     /**
      * @return PresetPreviewData
      */
+    #[\Override]
     public function toArray(): array
     {
         return [

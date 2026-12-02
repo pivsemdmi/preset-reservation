@@ -9,6 +9,7 @@ use App\Exceptions\Controllers\PageOutOfRange;
 use App\Exceptions\Models\PresetReservationFailed;
 use App\Input\Controllers\Api\PresetsIndexInput;
 use App\Models\Presets;
+use App\Output\Controllers\Api\ItemResponseOutput;
 use App\Output\Controllers\Api\PresetPreviewOutput;
 use CuyZ\Valinor\Mapper\MappingError;
 use Phalcon\Http\ResponseInterface;
@@ -132,8 +133,10 @@ final class PresetsController extends AbstractApiController
             'columns' => ['name', 'price'],
         ]);
 
-        return $this->ok([
-            'data' => PresetPreviewOutput::fromModel($preset, $relatedProducts)->toArray(),
-        ]);
+        $output = new ItemResponseOutput(
+            PresetPreviewOutput::fromModel($preset, $relatedProducts),
+        );
+
+        return $this->ok($output->toArray());
     }
 }
