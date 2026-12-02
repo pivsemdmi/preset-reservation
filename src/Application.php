@@ -16,6 +16,7 @@ use Phalcon\Di\FactoryDefault;
 use Phalcon\Di\ServiceProviderInterface;
 use Phalcon\Http\ResponseInterface;
 use Phalcon\Mvc\Application as MvcApplication;
+use Phalcon\Mvc\Model;
 
 final readonly class Application
 {
@@ -26,6 +27,8 @@ final readonly class Application
     public function __construct(
         private string $projectRoot,
     ) {
+        Model::setup(['castLastInsertIdToInt' => true]);
+
         $this->di  = new FactoryDefault();
         $this->app = new MvcApplication($this->di);
 
