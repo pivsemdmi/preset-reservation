@@ -55,13 +55,13 @@ final readonly class Application
     private static function getRequestUri(): string
     {
         if (!array_key_exists('REQUEST_URI', $_SERVER)) {
-            throw new \RuntimeException('REQUEST_URI is missing from $_SERVER');
+            throw new \LogicException('REQUEST_URI is missing from $_SERVER');
         }
 
         $uri = $_SERVER['REQUEST_URI'];
 
         if (!is_string($uri) || $uri === '') {
-            throw new \RuntimeException('REQUEST_URI must be a non-empty string');
+            throw new \LogicException('REQUEST_URI must be a non-empty string');
         }
 
         return $uri;
