@@ -19,6 +19,7 @@ use App\Input\Controllers\Api\ProductsIndexInput;
 use App\Input\Controllers\Api\ProductsUpdateInput;
 use App\Models\Presets;
 use App\Models\Products;
+use App\Output\Controllers\Api\ProductOutput;
 use CuyZ\Valinor\Mapper\MappingError;
 use Phalcon\Http\ResponseInterface;
 
@@ -188,7 +189,9 @@ final class ProductsController extends AbstractApiController
             throw ProductCreationFailed::createFailed();
         }
 
-        return $this->created(['data' => $this->getProductResponseData($product)]);
+        return $this->created([
+            'data' => ProductOutput::fromModel($product)->toArray(),
+        ]);
     }
 
     /**
@@ -228,26 +231,6 @@ final class ProductsController extends AbstractApiController
         Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
 
         return $this->deleted(['data' => ['id' => $product->id]]);
-    }
-
-    /**
-     * @return array{
-     *     id:        int,
-     *     name:      string,
-     *     price:     int,
-     *     preset_id: int|null,
-     * }
-     */
-    private function getProductResponseData(Products $product): array
-    {
-        return [
-            'id'        => $product->id ?? throw new \LogicException('Expected a product ID.'),
-            'name'      => $product->name ?? throw new \LogicException('Expected a product name.'),
-            'price'     => $product->price ?? throw new \LogicException(
-                'Expected a product price.',
-            ),
-            'preset_id' => $product->preset_id,
-        ];
     }
 
     /**
@@ -318,7 +301,9 @@ final class ProductsController extends AbstractApiController
 
         $this->saveProductUpdate($product, $input);
 
-        return $this->updated(['data' => $this->getProductResponseData($product)]);
+        return $this->updated([
+            'data' => ProductOutput::fromModel($product)->toArray(),
+        ]);
     }
 
     /**
@@ -343,6 +328,8 @@ final class ProductsController extends AbstractApiController
             Presets::updateProductTotalPriceById($this->db, $presetId);
         }
 
-        return $this->updated(['data' => $this->getProductResponseData($product)]);
+        return $this->updated([
+            'data' => ProductOutput::fromModel($product)->toArray(),
+        ]);
     }
 }
