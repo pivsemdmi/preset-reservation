@@ -6,6 +6,7 @@ namespace App\Controllers\Api;
 
 use App\Exceptions\Controllers\InvalidRequestData;
 use App\Exceptions\Controllers\PageOutOfRange;
+use App\Exceptions\Models\PresetReservationFailed;
 use App\Input\Controllers\Api\PresetsIndexInput;
 use App\Models\Presets;
 use CuyZ\Valinor\Mapper\MappingError;
@@ -85,7 +86,13 @@ final class PresetsController extends AbstractApiController
             return $this->unauthenticated();
         }
 
-        $reserved = Presets::reserveById($this->db, $presetId);
+        try {
+            $reserved = Presets::reserveById($this->db, $presetId);
+        } catch (PresetReservationFailed $error) {
+            error_log((string) $error);
+
+            return $this->internalError();
+        }
 
         if ($reserved) {
             return $this->ok([

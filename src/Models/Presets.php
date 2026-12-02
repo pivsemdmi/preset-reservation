@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Exceptions\Models\PresetProductTotalPriceUpdateFailed;
 use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
+use App\Exceptions\Models\PresetReservationFailed;
 use Phalcon\Db\Adapter\AdapterInterface;
 use Phalcon\Mvc\Model;
 use Phalcon\Mvc\Model\ResultsetInterface;
@@ -79,7 +80,8 @@ final class Presets extends Model
     }
 
     /**
-     * @param positive-int $presetId
+     * @param  positive-int            $presetId
+     * @throws PresetReservationFailed
      */
     public static function reserveById(AdapterInterface $db, int $presetId): bool
     {
@@ -89,7 +91,7 @@ final class Presets extends Model
         );
 
         if (!$updated) {
-            throw new \RuntimeException('Could not reserve preset.');
+            throw PresetReservationFailed::reserveFailed();
         }
 
         return $db->affectedRows() === 1;
