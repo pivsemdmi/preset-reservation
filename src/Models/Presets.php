@@ -79,6 +79,23 @@ final class Presets extends Model
     }
 
     /**
+     * @param positive-int $presetId
+     */
+    public static function reserveById(AdapterInterface $db, int $presetId): bool
+    {
+        $updated = $db->execute(
+            'UPDATE presets SET status = ? WHERE id = ? AND status = ?',
+            [self::STATUS_RESERVED, $presetId, self::STATUS_AVAILABLE],
+        );
+
+        if (!$updated) {
+            throw new \RuntimeException('Could not reserve preset.');
+        }
+
+        return $db->affectedRows() === 1;
+    }
+
+    /**
      * @param  positive-int                    $presetId
      * @throws PresetProductTotalsUpdateFailed
      */

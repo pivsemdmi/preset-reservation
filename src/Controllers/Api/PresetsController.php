@@ -85,16 +85,9 @@ final class PresetsController extends AbstractApiController
             return $this->unauthenticated();
         }
 
-        $updated = $this->db->execute(
-            'UPDATE presets SET status = ? WHERE id = ? AND status = ?',
-            [Presets::STATUS_RESERVED, $presetId, Presets::STATUS_AVAILABLE],
-        );
+        $reserved = Presets::reserveById($this->db, $presetId);
 
-        if (!$updated) {
-            throw new \RuntimeException('Could not reserve preset.');
-        }
-
-        if ($this->db->affectedRows() === 1) {
+        if ($reserved) {
             return $this->ok([
                 'data' => [
                     'id'     => $presetId,
