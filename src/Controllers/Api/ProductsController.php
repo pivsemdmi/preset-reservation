@@ -10,6 +10,7 @@ use App\Exceptions\Controllers\ProductMembershipChanged;
 use App\Exceptions\Controllers\ProductPresetReserved;
 use App\Exceptions\Models\PresetProductTotalPriceUpdateFailed;
 use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
+use App\Exceptions\Models\ProductCreationFailed;
 use App\Exceptions\Models\ProductDeletionFailed;
 use App\Exceptions\Models\ProductNotFound;
 use App\Exceptions\Models\ProductUpdateFailed;
@@ -41,15 +42,13 @@ final class ProductsController extends AbstractApiController
             return $this->mappingFailed($error);
         }
 
-        $product = Products::newFreeProduct($input->name, $input->price);
-
-        if (!$product->create()) {
-            error_log((string) new \RuntimeException('Could not create product.'));
+        try {
+            return $this->createProduct($input);
+        } catch (ProductCreationFailed $error) {
+            error_log((string) $error);
 
             return $this->internalError();
         }
-
-        return $this->created(['data' => $this->getProductResponseData($product)]);
     }
 
     public function deleteAction(string $id): ResponseInterface
@@ -187,6 +186,20 @@ final class ProductsController extends AbstractApiController
 
             return $this->internalError();
         }
+    }
+
+    /**
+     * @throws ProductCreationFailed
+     */
+    private function createProduct(ProductsCreateInput $input): ResponseInterface
+    {
+        $product = Products::newFreeProduct($input->name, $input->price);
+
+        if (!$product->create()) {
+            throw ProductCreationFailed::createFailed();
+        }
+
+        return $this->created(['data' => $this->getProductResponseData($product)]);
     }
 
     /**
