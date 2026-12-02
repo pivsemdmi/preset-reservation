@@ -24,6 +24,9 @@ use Phalcon\Http\ResponseInterface;
 
 final class ProductsController extends AbstractApiController
 {
+    /**
+     * @throws ProductCreationFailed
+     */
     public function createAction(): ResponseInterface
     {
         if (!$this->authentication->isAuthenticated()) {
@@ -42,15 +45,13 @@ final class ProductsController extends AbstractApiController
             return $this->mappingFailed($error);
         }
 
-        try {
-            return $this->createProduct($input);
-        } catch (ProductCreationFailed $error) {
-            error_log((string) $error);
-
-            return $this->internalError();
-        }
+        return $this->createProduct($input);
     }
 
+    /**
+     * @throws PresetProductTotalsUpdateFailed
+     * @throws ProductDeletionFailed
+     */
     public function deleteAction(string $id): ResponseInterface
     {
         $productId = $this->filterModelId($id);
@@ -81,14 +82,6 @@ final class ProductsController extends AbstractApiController
             return $this->conflict('PRODUCT_MEMBERSHIP_CHANGED');
         } catch (ProductPresetReserved) {
             return $this->conflict('PRESET_IS_IMMUTABLE');
-        } catch (PresetProductTotalsUpdateFailed $error) {
-            error_log((string) $error);
-
-            return $this->internalError();
-        } catch (ProductDeletionFailed $error) {
-            error_log((string) $error);
-
-            return $this->internalError();
         }
     }
 
@@ -135,6 +128,10 @@ final class ProductsController extends AbstractApiController
         ]);
     }
 
+    /**
+     * @throws PresetProductTotalPriceUpdateFailed
+     * @throws ProductUpdateFailed
+     */
     public function updateAction(string $id): ResponseInterface
     {
         $productId = $this->filterModelId($id);
@@ -177,14 +174,6 @@ final class ProductsController extends AbstractApiController
             return $this->conflict('PRODUCT_MEMBERSHIP_CHANGED');
         } catch (ProductPresetReserved) {
             return $this->conflict('PRESET_IS_IMMUTABLE');
-        } catch (PresetProductTotalPriceUpdateFailed $error) {
-            error_log((string) $error);
-
-            return $this->internalError();
-        } catch (ProductUpdateFailed $error) {
-            error_log((string) $error);
-
-            return $this->internalError();
         }
     }
 

@@ -74,6 +74,9 @@ final class PresetsController extends AbstractApiController
         ]);
     }
 
+    /**
+     * @throws PresetReservationFailed
+     */
     public function reserveAction(string $id): ResponseInterface
     {
         $presetId = $this->filterModelId($id);
@@ -86,13 +89,7 @@ final class PresetsController extends AbstractApiController
             return $this->unauthenticated();
         }
 
-        try {
-            $reserved = Presets::reserveById($this->db, $presetId);
-        } catch (PresetReservationFailed $error) {
-            error_log((string) $error);
-
-            return $this->internalError();
-        }
+        $reserved = Presets::reserveById($this->db, $presetId);
 
         if ($reserved) {
             return $this->ok([
