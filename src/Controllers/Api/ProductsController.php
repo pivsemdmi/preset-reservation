@@ -244,17 +244,19 @@ final class ProductsController extends AbstractApiController
     /**
      * @return array{
      *     id:        int,
-     *     name:      string|null,
-     *     price:     int|null,
+     *     name:      string,
+     *     price:     int,
      *     preset_id: int|null,
      * }
      */
     private function getProductResponseData(Products $product): array
     {
         return [
-            'id'        => $product->id ?? 0,
-            'name'      => $product->name,
-            'price'     => $product->price,
+            'id'        => $product->id ?? throw new \LogicException('Expected a product ID.'),
+            'name'      => $product->name ?? throw new \LogicException('Expected a product name.'),
+            'price'     => $product->price ?? throw new \LogicException(
+                'Expected a product price.',
+            ),
             'preset_id' => $product->preset_id,
         ];
     }

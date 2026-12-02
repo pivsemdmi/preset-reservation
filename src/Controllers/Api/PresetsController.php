@@ -136,12 +136,24 @@ final class PresetsController extends AbstractApiController
 
         return $this->ok([
             'data' => [
-                'id'            => $preset->id,
-                'name'          => $preset->name,
-                'status'        => $preset->status,
-                'product_count' => $preset->product_count,
-                'total_price'   => $preset->total_price,
-                'price'         => $preset->price,
+                'id'            => $preset->id ?? throw new \LogicException(
+                    'Expected a preset ID.',
+                ),
+                'name'          => $preset->name ?? throw new \LogicException(
+                    'Expected a preset name.',
+                ),
+                'status'        => $preset->status ?? throw new \LogicException(
+                    'Expected a preset status.',
+                ),
+                'product_count' => $preset->product_count ?? throw new \LogicException(
+                    'Expected a preset product count.',
+                ),
+                'total_price'   => $preset->total_price ?? throw new \LogicException(
+                    'Expected a preset total price.',
+                ),
+                'price'         => $preset->price ?? throw new \LogicException(
+                    'Expected a preset price.',
+                ),
                 'products'      => $relatedProducts->toArray(),
             ],
         ]);
