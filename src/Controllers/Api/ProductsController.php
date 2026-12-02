@@ -252,7 +252,7 @@ final class ProductsController extends AbstractApiController
     private function getProductResponseData(Products $product): array
     {
         return [
-            'id'        => (int) $product->id,
+            'id'        => $product->id ?? 0,
             'name'      => $product->name,
             'price'     => $product->price,
             'preset_id' => $product->preset_id,
