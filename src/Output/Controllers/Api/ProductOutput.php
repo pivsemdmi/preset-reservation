@@ -6,6 +6,14 @@ namespace App\Output\Controllers\Api;
 
 use App\Models\Products;
 
+/**
+ * @phpstan-type ProductData array{
+ *     id:        int,
+ *     name:      string,
+ *     price:     int<0, max>,
+ *     preset_id: int|null,
+ * }
+ */
 final readonly class ProductOutput
 {
     /**
@@ -30,12 +38,7 @@ final readonly class ProductOutput
     }
 
     /**
-     * @return array{
-     *     id:        int,
-     *     name:      string,
-     *     price:     int<0, max>,
-     *     preset_id: int|null,
-     * }
+     * @return ProductData
      */
     public function toArray(): array
     {

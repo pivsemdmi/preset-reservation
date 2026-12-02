@@ -9,6 +9,15 @@ use Phalcon\Mvc\Model\ResultsetInterface;
 
 /**
  * @phpstan-import-type PresetPreviewProductData from PresetPreviewProductOutput
+ * @phpstan-type PresetPreviewData array{
+ *     id:            int,
+ *     name:          string,
+ *     status:        string,
+ *     product_count: int<0, max>,
+ *     total_price:   int<0, max>,
+ *     price:         int<0, max>,
+ *     products:      list<PresetPreviewProductData>,
+ * }
  */
 final readonly class PresetPreviewOutput
 {
@@ -47,15 +56,7 @@ final readonly class PresetPreviewOutput
     }
 
     /**
-     * @return array{
-     *     id:            int,
-     *     name:          string,
-     *     status:        string,
-     *     product_count: int<0, max>,
-     *     total_price:   int<0, max>,
-     *     price:         int<0, max>,
-     *     products:      list<PresetPreviewProductData>,
-     * }
+     * @return PresetPreviewData
      */
     public function toArray(): array
     {
