@@ -7,13 +7,16 @@ namespace App\Output\Controllers\Api;
 use App\Models\Presets;
 use Phalcon\Mvc\Model\ResultsetInterface;
 
+/**
+ * @phpstan-import-type PresetPreviewProductData from PresetPreviewProductOutput
+ */
 final readonly class PresetPreviewOutput
 {
     /**
-     * @param int<0, max>             $productCount
-     * @param int<0, max>             $totalPrice
-     * @param int<0, max>             $price
-     * @param array<array-key, mixed> $products
+     * @param int<0, max>                      $productCount
+     * @param int<0, max>                      $totalPrice
+     * @param int<0, max>                      $price
+     * @param list<PresetPreviewProductOutput> $products
      */
     private function __construct(
         private int $id,
@@ -39,7 +42,7 @@ final readonly class PresetPreviewOutput
                 'Expected a preset total price.',
             ),
             price: $preset->price ?? throw new \LogicException('Expected a preset price.'),
-            products: $relatedProducts->toArray(),
+            products: PresetPreviewProductOutput::fromRows($relatedProducts),
         );
     }
 
@@ -51,7 +54,7 @@ final readonly class PresetPreviewOutput
      *     product_count: int<0, max>,
      *     total_price:   int<0, max>,
      *     price:         int<0, max>,
-     *     products:      array<array-key, mixed>,
+     *     products:      list<PresetPreviewProductData>,
      * }
      */
     public function toArray(): array
@@ -63,7 +66,10 @@ final readonly class PresetPreviewOutput
             'product_count' => $this->productCount,
             'total_price'   => $this->totalPrice,
             'price'         => $this->price,
-            'products'      => $this->products,
+            'products'      => array_map(
+                static fn (PresetPreviewProductOutput $product): array => $product->toArray(),
+                $this->products,
+            ),
         ];
     }
 }
