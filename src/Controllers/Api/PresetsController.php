@@ -76,13 +76,19 @@ final class PresetsController extends AbstractApiController
 
     public function reserveAction(string $id): ResponseInterface
     {
+        $presetId = $this->filterModelId($id);
+
+        if ($presetId === false) {
+            return $this->notFound();
+        }
+
         if (!$this->authentication->isAuthenticated()) {
             return $this->unauthenticated();
         }
 
         $updated = $this->db->execute(
             'UPDATE presets SET status = ? WHERE id = ? AND status = ?',
-            [Presets::STATUS_RESERVED, $id, Presets::STATUS_AVAILABLE],
+            [Presets::STATUS_RESERVED, $presetId, Presets::STATUS_AVAILABLE],
         );
 
         if (!$updated) {
@@ -92,7 +98,7 @@ final class PresetsController extends AbstractApiController
         if ($this->db->affectedRows() === 1) {
             return $this->ok([
                 'data' => [
-                    'id'     => (int) $id,
+                    'id'     => $presetId,
                     'status' => Presets::STATUS_RESERVED,
                 ],
             ]);
@@ -100,7 +106,7 @@ final class PresetsController extends AbstractApiController
 
         $preset = Presets::findFirst([
             'conditions' => 'id = :id:',
-            'bind'       => ['id' => $id],
+            'bind'       => ['id' => $presetId],
         ]);
 
         if (!$preset instanceof Presets) {
@@ -112,13 +118,19 @@ final class PresetsController extends AbstractApiController
 
     public function showAction(string $id): ResponseInterface
     {
+        $presetId = $this->filterModelId($id);
+
+        if ($presetId === false) {
+            return $this->notFound();
+        }
+
         if (!$this->authentication->isAuthenticated()) {
             return $this->unauthenticated();
         }
 
         $preset = Presets::findFirst([
             'conditions' => 'id = :id:',
-            'bind'       => ['id' => $id],
+            'bind'       => ['id' => $presetId],
         ]);
 
         if (!$preset instanceof Presets) {
