@@ -27,6 +27,16 @@ final class Presets extends Model
     /**
      * @param positive-int $id
      */
+    public static function findFirstById(int $id): ?self
+    {
+        $preset = self::findFirst($id);
+
+        return $preset instanceof self ? $preset : null;
+    }
+
+    /**
+     * @param positive-int $id
+     */
     public static function findFirstByIdForUpdate(int $id): ?self
     {
         $preset = self::findFirst([

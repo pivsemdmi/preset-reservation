@@ -104,12 +104,9 @@ final class PresetsController extends AbstractApiController
             ]);
         }
 
-        $preset = Presets::findFirst([
-            'conditions' => 'id = :id:',
-            'bind'       => ['id' => $presetId],
-        ]);
+        $preset = Presets::findFirstById($presetId);
 
-        if (!$preset instanceof Presets) {
+        if ($preset === null) {
             return $this->notFound();
         }
 
@@ -128,12 +125,9 @@ final class PresetsController extends AbstractApiController
             return $this->unauthenticated();
         }
 
-        $preset = Presets::findFirst([
-            'conditions' => 'id = :id:',
-            'bind'       => ['id' => $presetId],
-        ]);
+        $preset = Presets::findFirstById($presetId);
 
-        if (!$preset instanceof Presets) {
+        if ($preset === null) {
             return $this->notFound();
         }
 
