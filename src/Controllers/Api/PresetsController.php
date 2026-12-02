@@ -10,7 +10,6 @@ use App\Input\Controllers\Api\PresetsIndexInput;
 use App\Models\Presets;
 use CuyZ\Valinor\Mapper\MappingError;
 use Phalcon\Http\ResponseInterface;
-use Phalcon\Mvc\Model\ResultsetInterface;
 
 final class PresetsController extends AbstractApiController
 {
@@ -131,13 +130,9 @@ final class PresetsController extends AbstractApiController
             return $this->notFound();
         }
 
-        $relatedProducts = $preset->getRelated('products', [
+        $relatedProducts = $preset->getRelatedProducts([
             'columns' => ['name', 'price'],
         ]);
-
-        if (!$relatedProducts instanceof ResultsetInterface) {
-            throw new \LogicException('Expected the products relationship to return a result set.');
-        }
 
         return $this->ok([
             'data' => $preset->toArray([

@@ -8,6 +8,7 @@ use App\Exceptions\Models\PresetProductTotalPriceUpdateFailed;
 use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
 use Phalcon\Db\Adapter\AdapterInterface;
 use Phalcon\Mvc\Model;
+use Phalcon\Mvc\Model\ResultsetInterface;
 
 /**
  * @extends Model<Presets>
@@ -46,6 +47,20 @@ final class Presets extends Model
         ]);
 
         return $preset instanceof self ? $preset : null;
+    }
+
+    /**
+     * @param array<string, mixed> $parameters
+     */
+    public function getRelatedProducts(array $parameters = []): ResultsetInterface
+    {
+        $products = $this->getRelated('products', $parameters);
+
+        if (!$products instanceof ResultsetInterface) {
+            throw new \LogicException('Expected the products relationship to return a result set.');
+        }
+
+        return $products;
     }
 
     public function hasOneProduct(): bool
