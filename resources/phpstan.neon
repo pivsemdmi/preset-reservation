@@ -15,6 +15,7 @@ parameters:
         uncheckedExceptionClasses:
             - RuntimeException
             - LogicException
+            - PHPUnit\Framework\ExpectationFailedException
     excludePaths:
         analyse:
             - ../tests/_output
