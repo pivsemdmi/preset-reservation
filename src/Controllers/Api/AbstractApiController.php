@@ -6,6 +6,7 @@ namespace App\Controllers\Api;
 
 use App\Controllers\AbstractController;
 use App\Exceptions\Controllers\InvalidRequestData;
+use App\Output\Controllers\Api\OutputInterface;
 use CuyZ\Valinor\Mapper\MappingError;
 use Phalcon\Http\ResponseInterface;
 
@@ -19,17 +20,17 @@ abstract class AbstractApiController extends AbstractController
     }
 
     /**
-     * @param array<string, mixed> $content
+     * @param array<string, mixed>|OutputInterface<array<string, mixed>> $content
      */
-    protected function created(array $content): ResponseInterface
+    protected function created(array | OutputInterface $content): ResponseInterface
     {
         return $this->json(201, $content);
     }
 
     /**
-     * @param array<string, mixed> $content
+     * @param array<string, mixed>|OutputInterface<array<string, mixed>> $content
      */
-    protected function deleted(array $content): ResponseInterface
+    protected function deleted(array | OutputInterface $content): ResponseInterface
     {
         return $this->json(200, $content);
     }
@@ -104,9 +105,9 @@ abstract class AbstractApiController extends AbstractController
     }
 
     /**
-     * @param array<string, mixed> $content
+     * @param array<string, mixed>|OutputInterface<array<string, mixed>> $content
      */
-    protected function ok(array $content): ResponseInterface
+    protected function ok(array | OutputInterface $content): ResponseInterface
     {
         return $this->json(200, $content);
     }
@@ -128,9 +129,9 @@ abstract class AbstractApiController extends AbstractController
     }
 
     /**
-     * @param array<string, mixed> $content
+     * @param array<string, mixed>|OutputInterface<array<string, mixed>> $content
      */
-    protected function updated(array $content): ResponseInterface
+    protected function updated(array | OutputInterface $content): ResponseInterface
     {
         return $this->json(200, $content);
     }
@@ -147,10 +148,14 @@ abstract class AbstractApiController extends AbstractController
     }
 
     /**
-     * @param array<string, mixed> $content
+     * @param array<string, mixed>|OutputInterface<array<string, mixed>> $content
      */
-    private function json(int $status, array $content): ResponseInterface
+    private function json(int $status, array | OutputInterface $content): ResponseInterface
     {
+        if ($content instanceof OutputInterface) {
+            $content = $content->toArray();
+        }
+
         return $this->response->setStatusCode($status)
             ->setJsonContent($content)
             ->setContentType('application/json', 'utf-8');

@@ -74,7 +74,7 @@ final class PresetsController extends AbstractApiController
             totalPages: $paginate->getLast(),
         );
 
-        return $this->ok($output->toArray());
+        return $this->ok($output);
     }
 
     /**
@@ -138,6 +138,6 @@ final class PresetsController extends AbstractApiController
             PresetPreviewOutput::fromModel($preset, $relatedProducts),
         );
 
-        return $this->ok($output->toArray());
+        return $this->ok($output);
     }
 }

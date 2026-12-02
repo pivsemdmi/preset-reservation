@@ -128,7 +128,7 @@ final class ProductsController extends AbstractApiController
             totalPages: $paginate->getLast(),
         );
 
-        return $this->ok($output->toArray());
+        return $this->ok($output);
     }
 
     /**
@@ -193,7 +193,7 @@ final class ProductsController extends AbstractApiController
 
         $output = new ItemResponseOutput(ProductOutput::fromModel($product));
 
-        return $this->created($output->toArray());
+        return $this->created($output);
     }
 
     /**
@@ -305,7 +305,7 @@ final class ProductsController extends AbstractApiController
 
         $output = new ItemResponseOutput(ProductOutput::fromModel($product));
 
-        return $this->updated($output->toArray());
+        return $this->updated($output);
     }
 
     /**
@@ -332,6 +332,6 @@ final class ProductsController extends AbstractApiController
 
         $output = new ItemResponseOutput(ProductOutput::fromModel($product));
 
-        return $this->updated($output->toArray());
+        return $this->updated($output);
     }
 }
