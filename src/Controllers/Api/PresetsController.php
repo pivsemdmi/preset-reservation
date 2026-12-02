@@ -135,15 +135,14 @@ final class PresetsController extends AbstractApiController
         ]);
 
         return $this->ok([
-            'data' => $preset->toArray([
-                'id',
-                'name',
-                'status',
-                'product_count',
-                'total_price',
-                'price',
-            ]) + [
-                'products' => $relatedProducts->toArray(),
+            'data' => [
+                'id'            => $preset->id,
+                'name'          => $preset->name,
+                'status'        => $preset->status,
+                'product_count' => $preset->product_count,
+                'total_price'   => $preset->total_price,
+                'price'         => $preset->price,
+                'products'      => $relatedProducts->toArray(),
             ],
         ]);
     }
