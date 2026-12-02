@@ -9,6 +9,7 @@ use App\Exceptions\Controllers\PageOutOfRange;
 use App\Exceptions\Models\PresetReservationFailed;
 use App\Input\Controllers\Api\PresetsIndexInput;
 use App\Models\Presets;
+use App\Output\Controllers\Api\PresetPreviewOutput;
 use CuyZ\Valinor\Mapper\MappingError;
 use Phalcon\Http\ResponseInterface;
 
@@ -132,27 +133,7 @@ final class PresetsController extends AbstractApiController
         ]);
 
         return $this->ok([
-            'data' => [
-                'id'            => $preset->id ?? throw new \LogicException(
-                    'Expected a preset ID.',
-                ),
-                'name'          => $preset->name ?? throw new \LogicException(
-                    'Expected a preset name.',
-                ),
-                'status'        => $preset->status ?? throw new \LogicException(
-                    'Expected a preset status.',
-                ),
-                'product_count' => $preset->product_count ?? throw new \LogicException(
-                    'Expected a preset product count.',
-                ),
-                'total_price'   => $preset->total_price ?? throw new \LogicException(
-                    'Expected a preset total price.',
-                ),
-                'price'         => $preset->price ?? throw new \LogicException(
-                    'Expected a preset price.',
-                ),
-                'products'      => $relatedProducts->toArray(),
-            ],
+            'data' => PresetPreviewOutput::fromModel($preset, $relatedProducts)->toArray(),
         ]);
     }
 }
