@@ -20,6 +20,7 @@ use App\Input\Controllers\Api\ProductsUpdateInput;
 use App\Models\Presets;
 use App\Models\Products;
 use App\Output\Controllers\Api\ItemResponseOutput;
+use App\Output\Controllers\Api\PageResponseOutput;
 use App\Output\Controllers\Api\ProductOutput;
 use CuyZ\Valinor\Mapper\MappingError;
 use Phalcon\Http\ResponseInterface;
@@ -119,15 +120,15 @@ final class ProductsController extends AbstractApiController
             return $this->pageOutOfRange();
         }
 
-        return $this->ok([
-            'data' => $this->extractPaginateItems($paginate),
-            'meta' => [
-                'page'        => $query->page,
-                'per_page'    => $query->perPage,
-                'total'       => $paginate->getTotalItems(),
-                'total_pages' => $paginate->getLast(),
-            ],
-        ]);
+        $output = new PageResponseOutput(
+            items: $this->extractPaginateItems($paginate),
+            page: $query->page,
+            perPage: $query->perPage,
+            total: $paginate->getTotalItems(),
+            totalPages: $paginate->getLast(),
+        );
+
+        return $this->ok($output->toArray());
     }
 
     /**
