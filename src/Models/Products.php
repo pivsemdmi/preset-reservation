@@ -150,6 +150,11 @@ final class Products extends Model
         }
     }
 
+    public function releaseFromPreset(): void
+    {
+        $this->preset_id = null;
+    }
+
     /**
      * @param  positive-int    $id
      * @throws ProductNotFound

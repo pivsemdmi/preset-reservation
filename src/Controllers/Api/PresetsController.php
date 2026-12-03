@@ -257,6 +257,70 @@ final class PresetsController extends AbstractApiController
     }
 
     /**
+     * @throws PresetProductTotalsUpdateFailed
+     * @throws ProductUpdateFailed
+     */
+    public function removeProductAction(string $id, string $productId): ResponseInterface
+    {
+        $presetId = $this->filterModelId($id);
+
+        if ($presetId === false) {
+            return $this->notFound();
+        }
+
+        $productId = $this->filterModelId($productId);
+
+        if ($productId === false) {
+            return $this->notFound();
+        }
+
+        if (!$this->authentication->isAuthenticated()) {
+            return $this->unauthenticated();
+        }
+
+        if (!$this->authentication->hasManagerRole()) {
+            return $this->forbidden();
+        }
+
+        try {
+            return $this->transaction(function () use ($presetId, $productId): ResponseInterface {
+                $preset = Presets::requireFirstByIdForUpdate($presetId);
+
+                $preset->assertAvailable();
+
+                $product = Products::requireFirstByIdForUpdate($productId);
+
+                if (!$product->hasPresetId($presetId)) {
+                    return $this->notFound();
+                }
+
+                if ($preset->hasOneProduct()) {
+                    return $this->conflict('PRESET_REQUIRES_PRODUCTS');
+                }
+
+                $product->releaseFromPreset();
+
+                $product->updateOrFail();
+
+                Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
+
+                $preset = Presets::findFirstByIdForUpdate($presetId)
+                    ?? throw new \LogicException('Expected the locked preset.');
+
+                $output = new ItemResponseOutput(PresetOutput::fromModel($preset));
+
+                return $this->updated($output);
+            });
+        } catch (PresetNotFound) {
+            return $this->notFound();
+        } catch (PresetReserved) {
+            return $this->conflict('PRESET_IS_IMMUTABLE');
+        } catch (ProductNotFound) {
+            return $this->notFound();
+        }
+    }
+
+    /**
      * @throws PresetReservationFailed
      */
     public function reserveAction(string $id): ResponseInterface

@@ -108,6 +108,17 @@ final class RouterProvider implements ServiceProviderInterface
             'action'     => 'addProduct',
         ]);
 
+        $presetProductPath = $presetProductsPath . '/{productId:[1-9][0-9]*}';
+        $api->add($presetProductPath, [
+            'controller' => 'index',
+            'action'     => 'methodNotAllowed',
+            'allow'      => 'DELETE',
+        ]);
+        $api->addDelete($presetProductPath, [
+            'controller' => 'presets',
+            'action'     => 'removeProduct',
+        ]);
+
         $productPath = '/products';
         $api->add($productPath, [
             'controller' => 'index',
