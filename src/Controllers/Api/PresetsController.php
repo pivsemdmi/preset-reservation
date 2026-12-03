@@ -17,6 +17,7 @@ use App\Exceptions\Models\PresetUpdateFailed;
 use App\Exceptions\Models\ProductAlreadyAssigned;
 use App\Exceptions\Models\ProductNotFound;
 use App\Exceptions\Models\ProductUpdateFailed;
+use App\Input\Controllers\Api\PresetsAddProductInput;
 use App\Input\Controllers\Api\PresetsCreateInput;
 use App\Input\Controllers\Api\PresetsIndexInput;
 use App\Input\Controllers\Api\PresetsUpdateInput;
@@ -31,6 +32,66 @@ use Phalcon\Http\ResponseInterface;
 
 final class PresetsController extends AbstractApiController
 {
+    /**
+     * @throws PresetProductTotalsUpdateFailed
+     * @throws ProductUpdateFailed
+     */
+    public function addProductAction(string $id): ResponseInterface
+    {
+        $presetId = $this->filterModelId($id);
+
+        if ($presetId === false) {
+            return $this->notFound();
+        }
+
+        if (!$this->authentication->isAuthenticated()) {
+            return $this->unauthenticated();
+        }
+
+        if (!$this->authentication->hasManagerRole()) {
+            return $this->forbidden();
+        }
+
+        try {
+            $input = $this->mapInput(PresetsAddProductInput::class);
+        } catch (InvalidRequestData) {
+            return $this->invalidRequestData();
+        } catch (MappingError $error) {
+            return $this->mappingFailed($error);
+        }
+
+        try {
+            return $this->transaction(function () use ($presetId, $input): ResponseInterface {
+                $preset = Presets::requireFirstByIdForUpdate($presetId);
+
+                $preset->assertAvailable();
+
+                $product = Products::requireFirstByIdForUpdate($input->productId);
+
+                $product->assignToPreset($presetId);
+
+                $product->updateOrFail();
+
+                Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
+
+                $preset = Presets::findFirstByIdForUpdate($presetId)
+                    ?? throw new \LogicException('Expected the locked preset.');
+
+                $output = new ItemResponseOutput(PresetOutput::fromModel($preset));
+
+                return $this->updated($output);
+            });
+        } catch (PresetNotFound) {
+            return $this->notFound();
+        } catch (PresetReserved) {
+            return $this->conflict('PRESET_IS_IMMUTABLE');
+        } catch (ProductNotFound) {
+            return $this->notFound();
+        } catch (ProductAlreadyAssigned) {
+            return $this->conflict('PRODUCT_ALREADY_ASSIGNED');
+        }
+    }
+
     /**
      * @throws PresetCreationFailed
      * @throws PresetProductTotalsUpdateFailed

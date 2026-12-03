@@ -97,6 +97,17 @@ final class RouterProvider implements ServiceProviderInterface
             'action'     => 'reserve',
         ]);
 
+        $presetProductsPath = $presetDetailPath . '/products';
+        $api->add($presetProductsPath, [
+            'controller' => 'index',
+            'action'     => 'methodNotAllowed',
+            'allow'      => 'POST',
+        ]);
+        $api->addPost($presetProductsPath, [
+            'controller' => 'presets',
+            'action'     => 'addProduct',
+        ]);
+
         $productPath = '/products';
         $api->add($productPath, [
             'controller' => 'index',
