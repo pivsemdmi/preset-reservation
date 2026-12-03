@@ -7,7 +7,9 @@ namespace App\Controllers\Api;
 use App\Exceptions\Controllers\InvalidRequestData;
 use App\Exceptions\Controllers\PageOutOfRange;
 use App\Exceptions\Models\PresetCreationFailed;
+use App\Exceptions\Models\PresetDeletionFailed;
 use App\Exceptions\Models\PresetNotFound;
+use App\Exceptions\Models\PresetProductsReleaseFailed;
 use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
 use App\Exceptions\Models\PresetReservationFailed;
 use App\Exceptions\Models\PresetReserved;
@@ -91,6 +93,45 @@ final class PresetsController extends AbstractApiController
             return $this->notFound();
         } catch (ProductAlreadyAssigned) {
             return $this->conflict('PRODUCT_ALREADY_ASSIGNED');
+        }
+    }
+
+    /**
+     * @throws PresetDeletionFailed
+     * @throws PresetProductsReleaseFailed
+     */
+    public function deleteAction(string $id): ResponseInterface
+    {
+        $presetId = $this->filterModelId($id);
+
+        if ($presetId === false) {
+            return $this->notFound();
+        }
+
+        if (!$this->authentication->isAuthenticated()) {
+            return $this->unauthenticated();
+        }
+
+        if (!$this->authentication->hasManagerRole()) {
+            return $this->forbidden();
+        }
+
+        try {
+            return $this->transaction(function () use ($presetId): ResponseInterface {
+                $preset = Presets::requireFirstByIdForUpdate($presetId);
+
+                $preset->assertAvailable();
+
+                Products::releaseByPresetId($this->db, $presetId);
+
+                $preset->deleteOrFail();
+
+                return $this->deleted(['data' => ['id' => $presetId]]);
+            });
+        } catch (PresetNotFound) {
+            return $this->notFound();
+        } catch (PresetReserved) {
+            return $this->conflict('PRESET_IS_IMMUTABLE');
         }
     }
 

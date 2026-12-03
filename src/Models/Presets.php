@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Exceptions\Models\PresetCreationFailed;
+use App\Exceptions\Models\PresetDeletionFailed;
 use App\Exceptions\Models\PresetNotFound;
 use App\Exceptions\Models\PresetProductTotalPriceUpdateFailed;
 use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
@@ -61,6 +62,16 @@ final class Presets extends Model
 
         if ($this->id === null) {
             throw new \LogicException('Expected an ID for the created preset.');
+        }
+    }
+
+    /**
+     * @throws PresetDeletionFailed
+     */
+    public function deleteOrFail(): void
+    {
+        if (!$this->delete()) {
+            throw PresetDeletionFailed::deleteFailed();
         }
     }
 

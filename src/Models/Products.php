@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Exceptions\Models\PresetProductsReleaseFailed;
 use App\Exceptions\Models\ProductAlreadyAssigned;
 use App\Exceptions\Models\ProductCreationFailed;
 use App\Exceptions\Models\ProductDeletionFailed;
 use App\Exceptions\Models\ProductNotFound;
 use App\Exceptions\Models\ProductUpdateFailed;
+use Phalcon\Db\Adapter\AdapterInterface;
 use Phalcon\Mvc\Model;
 
 /**
@@ -130,6 +132,22 @@ final class Products extends Model
         $product->preset_id = null;
 
         return $product;
+    }
+
+    /**
+     * @param  positive-int                $presetId
+     * @throws PresetProductsReleaseFailed
+     */
+    public static function releaseByPresetId(AdapterInterface $db, int $presetId): void
+    {
+        $released = $db->execute(
+            'UPDATE products SET preset_id = NULL WHERE preset_id = ?',
+            [$presetId],
+        );
+
+        if (!$released) {
+            throw PresetProductsReleaseFailed::forPreset($presetId);
+        }
     }
 
     /**
