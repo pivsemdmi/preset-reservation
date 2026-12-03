@@ -6,8 +6,8 @@ namespace App\Controllers\Api;
 
 use App\Exceptions\Controllers\InvalidRequestData;
 use App\Exceptions\Controllers\PageOutOfRange;
+use App\Exceptions\Controllers\PresetReserved;
 use App\Exceptions\Controllers\ProductMembershipChanged;
-use App\Exceptions\Controllers\ProductPresetReserved;
 use App\Exceptions\Models\PresetProductTotalPriceUpdateFailed;
 use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
 use App\Exceptions\Models\ProductCreationFailed;
@@ -83,7 +83,7 @@ final class ProductsController extends AbstractApiController
             return $this->notFound();
         } catch (ProductMembershipChanged) {
             return $this->conflict('PRODUCT_MEMBERSHIP_CHANGED');
-        } catch (ProductPresetReserved) {
+        } catch (PresetReserved) {
             return $this->conflict('PRESET_IS_IMMUTABLE');
         }
     }
@@ -175,7 +175,7 @@ final class ProductsController extends AbstractApiController
             return $this->notFound();
         } catch (ProductMembershipChanged) {
             return $this->conflict('PRODUCT_MEMBERSHIP_CHANGED');
-        } catch (ProductPresetReserved) {
+        } catch (PresetReserved) {
             return $this->conflict('PRESET_IS_IMMUTABLE');
         }
     }
@@ -213,10 +213,10 @@ final class ProductsController extends AbstractApiController
      * @param  positive-int                    $id
      * @param  positive-int                    $presetId
      * @throws PresetProductTotalsUpdateFailed
+     * @throws PresetReserved
      * @throws ProductDeletionFailed
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
-     * @throws ProductPresetReserved
      */
     private function deletePresetProduct(int $id, int $presetId): ResponseInterface
     {
@@ -253,9 +253,9 @@ final class ProductsController extends AbstractApiController
      * @param  positive-int             $id
      * @param  positive-int             $presetId
      * @return array{Products, Presets}
+     * @throws PresetReserved
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
-     * @throws ProductPresetReserved
      */
     private function lockPresetProduct(int $id, int $presetId): array
     {
@@ -268,7 +268,7 @@ final class ProductsController extends AbstractApiController
         }
 
         if ($preset->isReserved()) {
-            throw new ProductPresetReserved();
+            throw new PresetReserved();
         }
 
         return [$product, $preset];
@@ -310,9 +310,9 @@ final class ProductsController extends AbstractApiController
      * @param  positive-int                        $id
      * @param  positive-int                        $presetId
      * @throws PresetProductTotalPriceUpdateFailed
+     * @throws PresetReserved
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
-     * @throws ProductPresetReserved
      * @throws ProductUpdateFailed
      */
     private function updatePresetProduct(
