@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Exceptions\Models\ProductCreationFailed;
 use App\Exceptions\Models\ProductDeletionFailed;
 use App\Exceptions\Models\ProductNotFound;
 use App\Exceptions\Models\ProductUpdateFailed;
@@ -27,6 +28,20 @@ final class Products extends Model
     ): void {
         $this->name  = $name ?? $this->name;
         $this->price = $price ?? $this->price;
+    }
+
+    /**
+     * @throws ProductCreationFailed
+     */
+    public function createOrFail(): void
+    {
+        if (!$this->create()) {
+            throw ProductCreationFailed::createFailed();
+        }
+
+        if ($this->id === null) {
+            throw new \LogicException('Expected an ID for the created product.');
+        }
     }
 
     /**

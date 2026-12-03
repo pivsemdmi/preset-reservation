@@ -187,9 +187,7 @@ final class ProductsController extends AbstractApiController
     {
         $product = Products::newFreeProduct($input->name, $input->price);
 
-        if (!$product->create()) {
-            throw ProductCreationFailed::createFailed();
-        }
+        $product->createOrFail();
 
         $output = new ItemResponseOutput(ProductOutput::fromModel($product));
 
