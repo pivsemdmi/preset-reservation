@@ -6,10 +6,10 @@ namespace App\Controllers\Api;
 
 use App\Exceptions\Controllers\InvalidRequestData;
 use App\Exceptions\Controllers\PageOutOfRange;
-use App\Exceptions\Controllers\PresetReserved;
 use App\Exceptions\Controllers\ProductMembershipChanged;
 use App\Exceptions\Models\PresetProductTotalPriceUpdateFailed;
 use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
+use App\Exceptions\Models\PresetReserved;
 use App\Exceptions\Models\ProductCreationFailed;
 use App\Exceptions\Models\ProductDeletionFailed;
 use App\Exceptions\Models\ProductNotFound;
@@ -267,9 +267,7 @@ final class ProductsController extends AbstractApiController
             throw new ProductMembershipChanged();
         }
 
-        if ($preset->isReserved()) {
-            throw new PresetReserved();
-        }
+        $preset->assertAvailable();
 
         return [$product, $preset];
     }

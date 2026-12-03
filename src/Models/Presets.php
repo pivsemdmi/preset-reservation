@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Exceptions\Models\PresetProductTotalPriceUpdateFailed;
 use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
 use App\Exceptions\Models\PresetReservationFailed;
+use App\Exceptions\Models\PresetReserved;
 use Phalcon\Db\Adapter\AdapterInterface;
 use Phalcon\Mvc\Model;
 use Phalcon\Mvc\Model\ResultsetInterface;
@@ -25,6 +26,16 @@ final class Presets extends Model
     public const string STATUS_AVAILABLE = 'available';
 
     public const string STATUS_RESERVED = 'reserved';
+
+    /**
+     * @throws PresetReserved
+     */
+    public function assertAvailable(): void
+    {
+        if ($this->isReserved()) {
+            throw new PresetReserved();
+        }
+    }
 
     /**
      * @param positive-int $id
