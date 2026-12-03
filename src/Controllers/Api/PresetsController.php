@@ -7,13 +7,17 @@ namespace App\Controllers\Api;
 use App\Exceptions\Controllers\InvalidRequestData;
 use App\Exceptions\Controllers\PageOutOfRange;
 use App\Exceptions\Models\PresetCreationFailed;
+use App\Exceptions\Models\PresetNotFound;
 use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
 use App\Exceptions\Models\PresetReservationFailed;
+use App\Exceptions\Models\PresetReserved;
+use App\Exceptions\Models\PresetUpdateFailed;
 use App\Exceptions\Models\ProductAlreadyAssigned;
 use App\Exceptions\Models\ProductNotFound;
 use App\Exceptions\Models\ProductUpdateFailed;
 use App\Input\Controllers\Api\PresetsCreateInput;
 use App\Input\Controllers\Api\PresetsIndexInput;
+use App\Input\Controllers\Api\PresetsUpdateInput;
 use App\Models\Presets;
 use App\Models\Products;
 use App\Output\Controllers\Api\ItemResponseOutput;
@@ -212,5 +216,57 @@ final class PresetsController extends AbstractApiController
         );
 
         return $this->ok($output);
+    }
+
+    /**
+     * @throws PresetUpdateFailed
+     */
+    public function updateAction(string $id): ResponseInterface
+    {
+        $presetId = $this->filterModelId($id);
+
+        if ($presetId === false) {
+            return $this->notFound();
+        }
+
+        if (!$this->authentication->isAuthenticated()) {
+            return $this->unauthenticated();
+        }
+
+        if (!$this->authentication->hasManagerRole()) {
+            return $this->forbidden();
+        }
+
+        try {
+            $input = $this->mapInput(PresetsUpdateInput::class);
+        } catch (InvalidRequestData) {
+            return $this->invalidRequestData();
+        } catch (MappingError $error) {
+            return $this->mappingFailed($error);
+        }
+
+        if ($input->isEmpty()) {
+            return $this->invalidRequestData();
+        }
+
+        try {
+            return $this->transaction(function () use ($presetId, $input): ResponseInterface {
+                $preset = Presets::requireFirstByIdForUpdate($presetId);
+
+                $preset->assertAvailable();
+
+                $preset->applyUpdate($input->name, $input->price);
+
+                $preset->updateOrFail();
+
+                $output = new ItemResponseOutput(PresetOutput::fromModel($preset));
+
+                return $this->updated($output);
+            });
+        } catch (PresetNotFound) {
+            return $this->notFound();
+        } catch (PresetReserved) {
+            return $this->conflict('PRESET_IS_IMMUTABLE');
+        }
     }
 }

@@ -71,11 +71,15 @@ final class RouterProvider implements ServiceProviderInterface
         $api->add($presetDetailPath, [
             'controller' => 'index',
             'action'     => 'methodNotAllowed',
-            'allow'      => 'GET',
+            'allow'      => 'GET, PATCH',
         ]);
         $api->addGet($presetDetailPath, [
             'controller' => 'presets',
             'action'     => 'show',
+        ]);
+        $api->addPatch($presetDetailPath, [
+            'controller' => 'presets',
+            'action'     => 'update',
         ]);
 
         $presetReservePath = $presetDetailPath . '/reserve';

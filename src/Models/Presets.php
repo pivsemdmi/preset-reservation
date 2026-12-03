@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Exceptions\Models\PresetCreationFailed;
+use App\Exceptions\Models\PresetNotFound;
 use App\Exceptions\Models\PresetProductTotalPriceUpdateFailed;
 use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
 use App\Exceptions\Models\PresetReservationFailed;
 use App\Exceptions\Models\PresetReserved;
+use App\Exceptions\Models\PresetUpdateFailed;
 use Phalcon\Db\Adapter\AdapterInterface;
 use Phalcon\Mvc\Model;
 use Phalcon\Mvc\Model\ResultsetInterface;
@@ -27,6 +29,15 @@ final class Presets extends Model
     public const string STATUS_AVAILABLE = 'available';
 
     public const string STATUS_RESERVED = 'reserved';
+
+    /**
+     * @param int<0, max>|null $price
+     */
+    public function applyUpdate(?string $name, ?int $price): void
+    {
+        $this->name  = $name ?? $this->name;
+        $this->price = $price ?? $this->price;
+    }
 
     /**
      * @throws PresetReserved
@@ -123,6 +134,15 @@ final class Presets extends Model
     }
 
     /**
+     * @param  positive-int   $id
+     * @throws PresetNotFound
+     */
+    public static function requireFirstByIdForUpdate(int $id): self
+    {
+        return self::findFirstByIdForUpdate($id) ?? throw PresetNotFound::byId($id);
+    }
+
+    /**
      * @param  positive-int            $presetId
      * @throws PresetReservationFailed
      */
@@ -138,6 +158,16 @@ final class Presets extends Model
         }
 
         return $db->affectedRows() === 1;
+    }
+
+    /**
+     * @throws PresetUpdateFailed
+     */
+    public function updateOrFail(): void
+    {
+        if (!$this->update()) {
+            throw PresetUpdateFailed::updateFailed();
+        }
     }
 
     /**
