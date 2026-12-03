@@ -56,11 +56,15 @@ final class RouterProvider implements ServiceProviderInterface
         $api->add($presetPath, [
             'controller' => 'index',
             'action'     => 'methodNotAllowed',
-            'allow'      => 'GET',
+            'allow'      => 'GET, POST',
         ]);
         $api->addGet($presetPath, [
             'controller' => 'presets',
             'action'     => 'index',
+        ]);
+        $api->addPost($presetPath, [
+            'controller' => 'presets',
+            'action'     => 'create',
         ]);
 
         $presetDetailPath = $presetPath . '/{id:[1-9][0-9]*}';

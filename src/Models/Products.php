@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Exceptions\Models\ProductAlreadyAssigned;
 use App\Exceptions\Models\ProductCreationFailed;
 use App\Exceptions\Models\ProductDeletionFailed;
 use App\Exceptions\Models\ProductNotFound;
@@ -28,6 +29,19 @@ final class Products extends Model
     ): void {
         $this->name  = $name ?? $this->name;
         $this->price = $price ?? $this->price;
+    }
+
+    /**
+     * @param  positive-int           $presetId
+     * @throws ProductAlreadyAssigned
+     */
+    public function assignToPreset(int $presetId): void
+    {
+        if (!$this->isFree()) {
+            throw new ProductAlreadyAssigned();
+        }
+
+        $this->preset_id = $presetId;
     }
 
     /**

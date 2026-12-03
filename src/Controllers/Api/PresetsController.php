@@ -6,17 +6,90 @@ namespace App\Controllers\Api;
 
 use App\Exceptions\Controllers\InvalidRequestData;
 use App\Exceptions\Controllers\PageOutOfRange;
+use App\Exceptions\Models\PresetCreationFailed;
+use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
 use App\Exceptions\Models\PresetReservationFailed;
+use App\Exceptions\Models\ProductAlreadyAssigned;
+use App\Exceptions\Models\ProductNotFound;
+use App\Exceptions\Models\ProductUpdateFailed;
+use App\Input\Controllers\Api\PresetsCreateInput;
 use App\Input\Controllers\Api\PresetsIndexInput;
 use App\Models\Presets;
+use App\Models\Products;
 use App\Output\Controllers\Api\ItemResponseOutput;
 use App\Output\Controllers\Api\PageResponseOutput;
+use App\Output\Controllers\Api\PresetOutput;
 use App\Output\Controllers\Api\PresetPreviewOutput;
 use CuyZ\Valinor\Mapper\MappingError;
 use Phalcon\Http\ResponseInterface;
 
 final class PresetsController extends AbstractApiController
 {
+    /**
+     * @throws PresetCreationFailed
+     * @throws PresetProductTotalsUpdateFailed
+     * @throws ProductUpdateFailed
+     */
+    public function createAction(): ResponseInterface
+    {
+        if (!$this->authentication->isAuthenticated()) {
+            return $this->unauthenticated();
+        }
+
+        if (!$this->authentication->hasManagerRole()) {
+            return $this->forbidden();
+        }
+
+        try {
+            $input = $this->mapInput(PresetsCreateInput::class);
+        } catch (InvalidRequestData) {
+            return $this->invalidRequestData();
+        } catch (MappingError $error) {
+            return $this->mappingFailed($error);
+        }
+
+        if ($input->hasDuplicateProductIds()) {
+            return $this->validationFailed([
+                'product_ids' => ['Use each product ID once.'],
+            ]);
+        }
+
+        try {
+            return $this->transaction(function () use ($input): ResponseInterface {
+                $preset = Presets::newAvailablePreset($input->name, $input->price);
+
+                $preset->createOrFail();
+
+                $presetId = $preset->id;
+
+                $productIds = $input->productIds;
+
+                sort($productIds);
+
+                foreach ($productIds as $productId) {
+                    $product = Products::requireFirstByIdForUpdate($productId);
+
+                    $product->assignToPreset($presetId);
+
+                    $product->updateOrFail();
+                }
+
+                Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
+
+                $preset = Presets::findFirstByIdForUpdate($presetId)
+                    ?? throw new \LogicException('Expected the locked preset.');
+
+                $output = new ItemResponseOutput(PresetOutput::fromModel($preset));
+
+                return $this->created($output);
+            });
+        } catch (ProductNotFound) {
+            return $this->notFound();
+        } catch (ProductAlreadyAssigned) {
+            return $this->conflict('PRODUCT_ALREADY_ASSIGNED');
+        }
+    }
+
     public function indexAction(): ResponseInterface
     {
         if (!$this->authentication->isAuthenticated()) {

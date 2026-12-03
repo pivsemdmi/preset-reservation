@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Exceptions\Models\PresetCreationFailed;
 use App\Exceptions\Models\PresetProductTotalPriceUpdateFailed;
 use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
 use App\Exceptions\Models\PresetReservationFailed;
@@ -34,6 +35,21 @@ final class Presets extends Model
     {
         if ($this->isReserved()) {
             throw new PresetReserved();
+        }
+    }
+
+    /**
+     * @phpstan-assert positive-int $this->id
+     * @throws PresetCreationFailed
+     */
+    public function createOrFail(): void
+    {
+        if (!$this->create()) {
+            throw PresetCreationFailed::createFailed();
+        }
+
+        if ($this->id === null) {
+            throw new \LogicException('Expected an ID for the created preset.');
         }
     }
 
@@ -88,6 +104,22 @@ final class Presets extends Model
     public function isReserved(): bool
     {
         return $this->status === self::STATUS_RESERVED;
+    }
+
+    /**
+     * @param int<0, max> $price
+     */
+    public static function newAvailablePreset(string $name, int $price): self
+    {
+        $preset = new self();
+
+        $preset->name          = $name;
+        $preset->price         = $price;
+        $preset->status        = self::STATUS_AVAILABLE;
+        $preset->product_count = 0;
+        $preset->total_price   = 0;
+
+        return $preset;
     }
 
     /**
