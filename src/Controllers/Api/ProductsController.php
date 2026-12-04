@@ -122,7 +122,7 @@ final class ProductsController extends AbstractApiController
         }
 
         $output = PageResponseOutput::fromRepository(
-            items: PaginationRows::fromRepository($paginate),
+            items: ProductOutput::fromRows(PaginationRows::fromRepository($paginate)),
             paginate: $paginate,
         );
 

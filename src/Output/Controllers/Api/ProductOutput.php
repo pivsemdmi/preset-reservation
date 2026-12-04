@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Output\Controllers\Api;
 
 use App\Models\Products;
+use App\Output\OutputRow;
 
 /**
  * @phpstan-type ProductData array{
@@ -38,6 +39,31 @@ final readonly class ProductOutput implements OutputInterface
             name: $product->name ?? throw new \LogicException('Expected a product name.'),
             price: $product->price ?? throw new \LogicException('Expected a product price.'),
             presetId: $product->preset_id,
+        );
+    }
+
+    /**
+     * @param array<array-key, mixed> $row
+     */
+    public static function fromRow(array $row): self
+    {
+        return new self(
+            id: OutputRow::requirePositiveInt($row, 'id'),
+            name: OutputRow::requireString($row, 'name'),
+            price: OutputRow::requireNonnegativeInt($row, 'price'),
+            presetId: OutputRow::requireNullablePositiveInt($row, 'preset_id'),
+        );
+    }
+
+    /**
+     * @param  list<array<array-key, mixed>> $rows
+     * @return list<ProductData>
+     */
+    public static function fromRows(array $rows): array
+    {
+        return array_map(
+            static fn (array $row): array => self::fromRow($row)->toArray(),
+            $rows,
         );
     }
 
