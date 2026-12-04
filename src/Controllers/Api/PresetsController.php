@@ -169,6 +169,8 @@ final class PresetsController extends AbstractApiController
             return $this->mappingFailed($error);
         }
 
+        $direction = strtoupper($query->direction);
+
         $parameters = [
             'columns' => [
                 'id',
@@ -181,8 +183,8 @@ final class PresetsController extends AbstractApiController
             'order'   => sprintf(
                 '%s %s, id %s',
                 $query->sort,
-                strtoupper($query->direction),
-                strtoupper($query->direction),
+                $direction,
+                $direction,
             ),
         ];
 
