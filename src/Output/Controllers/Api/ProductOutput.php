@@ -8,10 +8,10 @@ use App\Models\Products;
 
 /**
  * @phpstan-type ProductData array{
- *     id:        int,
+ *     id:        positive-int,
  *     name:      string,
  *     price:     int<0, max>,
- *     preset_id: int|null,
+ *     preset_id: positive-int|null,
  * }
  *
  * @implements OutputInterface<ProductData>
@@ -19,7 +19,9 @@ use App\Models\Products;
 final readonly class ProductOutput implements OutputInterface
 {
     /**
-     * @param int<0, max> $price
+     * @param positive-int      $id
+     * @param int<0, max>       $price
+     * @param positive-int|null $presetId
      */
     private function __construct(
         private int $id,

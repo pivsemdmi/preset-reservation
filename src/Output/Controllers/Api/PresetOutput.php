@@ -8,7 +8,7 @@ use App\Models\Presets;
 
 /**
  * @phpstan-type PresetData array{
- *     id:             int,
+ *     id:             positive-int,
  *     name:           string,
  *     status:         string,
  *     product_count:  int<0, max>,
@@ -21,9 +21,10 @@ use App\Models\Presets;
 final readonly class PresetOutput implements OutputInterface
 {
     /**
-     * @param int<0, max> $productCount
-     * @param int<0, max> $totalPrice
-     * @param int<0, max> $price
+     * @param positive-int $id
+     * @param int<0, max>  $productCount
+     * @param int<0, max>  $totalPrice
+     * @param int<0, max>  $price
      */
     private function __construct(
         private int $id,

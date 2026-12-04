@@ -10,7 +10,7 @@ use Phalcon\Mvc\Model\ResultsetInterface;
 /**
  * @phpstan-import-type PresetPreviewProductData from PresetPreviewProductOutput
  * @phpstan-type PresetPreviewData array{
- *     id:            int,
+ *     id:            positive-int,
  *     name:          string,
  *     status:        string,
  *     product_count: int<0, max>,
@@ -24,6 +24,7 @@ use Phalcon\Mvc\Model\ResultsetInterface;
 final readonly class PresetPreviewOutput implements OutputInterface
 {
     /**
+     * @param positive-int                     $id
      * @param int<0, max>                      $productCount
      * @param int<0, max>                      $totalPrice
      * @param int<0, max>                      $price
