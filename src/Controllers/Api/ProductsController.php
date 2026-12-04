@@ -285,19 +285,6 @@ final class ProductsController extends AbstractApiController
     }
 
     /**
-     * @throws ProductUpdateFailed
-     */
-    private function saveProductUpdate(Products $product, ProductsUpdateInput $input): void
-    {
-        $product->applyUpdate(
-            $input->name,
-            $input->price,
-        );
-
-        $product->updateOrFail();
-    }
-
-    /**
      * @param  positive-int             $id
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
@@ -309,7 +296,12 @@ final class ProductsController extends AbstractApiController
     ): ResponseInterface {
         $product = $this->requireFreeProductForUpdate($id);
 
-        $this->saveProductUpdate($product, $input);
+        $product->applyUpdate(
+            $input->name,
+            $input->price,
+        );
+
+        $product->updateOrFail();
 
         return $this->updated(new ItemResponseOutput(ProductOutput::fromModel($product)));
     }
@@ -332,7 +324,12 @@ final class ProductsController extends AbstractApiController
 
         $preset->assertAvailable();
 
-        $this->saveProductUpdate($product, $input);
+        $product->applyUpdate(
+            $input->name,
+            $input->price,
+        );
+
+        $product->updateOrFail();
 
         if ($product->hasUpdatedPrice()) {
             Presets::updateProductTotalPriceById($this->db, $presetId);
