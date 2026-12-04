@@ -68,9 +68,7 @@ final class PresetsController extends AbstractApiController
         }
 
         try {
-            $output = $this->transaction(
-                fn (): PresetOutput => $this->addProduct($presetId, $input),
-            );
+            $output = $this->addProduct($presetId, $input);
         } catch (PresetNotFound) {
             return $this->notFound();
         } catch (PresetReserved) {
@@ -114,9 +112,7 @@ final class PresetsController extends AbstractApiController
         }
 
         try {
-            $output = $this->transaction(
-                fn (): PresetOutput => $this->createPreset($input),
-            );
+            $output = $this->createPreset($input);
         } catch (ProductNotFound) {
             return $this->notFound();
         } catch (ProductAlreadyAssigned) {
@@ -147,9 +143,7 @@ final class PresetsController extends AbstractApiController
         }
 
         try {
-            $output = $this->transaction(
-                fn (): DeletedResourceOutput => $this->deletePreset($presetId),
-            );
+            $output = $this->deletePreset($presetId);
         } catch (PresetNotFound) {
             return $this->notFound();
         } catch (PresetReserved) {
@@ -238,9 +232,7 @@ final class PresetsController extends AbstractApiController
         }
 
         try {
-            $output = $this->transaction(
-                fn (): PresetOutput => $this->removeProduct($presetId, $productId),
-            );
+            $output = $this->removeProduct($presetId, $productId);
         } catch (PresetNotFound) {
             return $this->notFound();
         } catch (PresetReserved) {
@@ -350,9 +342,7 @@ final class PresetsController extends AbstractApiController
         }
 
         try {
-            $output = $this->transaction(
-                fn (): PresetOutput => $this->updatePreset($presetId, $input),
-            );
+            $output = $this->updatePreset($presetId, $input);
         } catch (PresetNotFound) {
             return $this->notFound();
         } catch (PresetReserved) {
@@ -373,22 +363,24 @@ final class PresetsController extends AbstractApiController
      */
     private function addProduct(int $presetId, PresetsAddProductInput $input): PresetOutput
     {
-        $preset = Presets::requireFirstByIdForUpdate($presetId);
+        return $this->transaction(function () use ($presetId, $input): PresetOutput {
+            $preset = Presets::requireFirstByIdForUpdate($presetId);
 
-        $preset->assertAvailable();
+            $preset->assertAvailable();
 
-        $product = Products::requireFirstByIdForUpdate($input->productId);
+            $product = Products::requireFirstByIdForUpdate($input->productId);
 
-        $product->assignToPreset($presetId);
+            $product->assignToPreset($presetId);
 
-        $product->updateOrFail();
+            $product->updateOrFail();
 
-        Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
+            Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
 
-        $preset = Presets::findFirstByIdForUpdate($presetId)
-            ?? throw new \LogicException('Expected the locked preset.');
+            $preset = Presets::findFirstByIdForUpdate($presetId)
+                ?? throw new \LogicException('Expected the locked preset.');
 
-        return PresetOutput::fromModel($preset);
+            return PresetOutput::fromModel($preset);
+        });
     }
 
     /**
@@ -400,30 +392,32 @@ final class PresetsController extends AbstractApiController
      */
     private function createPreset(PresetsCreateInput $input): PresetOutput
     {
-        $preset = Presets::newAvailablePreset($input->name, $input->price);
+        return $this->transaction(function () use ($input): PresetOutput {
+            $preset = Presets::newAvailablePreset($input->name, $input->price);
 
-        $preset->createOrFail();
+            $preset->createOrFail();
 
-        $presetId = $preset->id;
+            $presetId = $preset->id;
 
-        $productIds = $input->productIds;
+            $productIds = $input->productIds;
 
-        sort($productIds);
+            sort($productIds);
 
-        foreach ($productIds as $productId) {
-            $product = Products::requireFirstByIdForUpdate($productId);
+            foreach ($productIds as $productId) {
+                $product = Products::requireFirstByIdForUpdate($productId);
 
-            $product->assignToPreset($presetId);
+                $product->assignToPreset($presetId);
 
-            $product->updateOrFail();
-        }
+                $product->updateOrFail();
+            }
 
-        Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
+            Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
 
-        $preset = Presets::findFirstByIdForUpdate($presetId)
-            ?? throw new \LogicException('Expected the locked preset.');
+            $preset = Presets::findFirstByIdForUpdate($presetId)
+                ?? throw new \LogicException('Expected the locked preset.');
 
-        return PresetOutput::fromModel($preset);
+            return PresetOutput::fromModel($preset);
+        });
     }
 
     /**
@@ -435,15 +429,17 @@ final class PresetsController extends AbstractApiController
      */
     private function deletePreset(int $id): DeletedResourceOutput
     {
-        $preset = Presets::requireFirstByIdForUpdate($id);
+        return $this->transaction(function () use ($id): DeletedResourceOutput {
+            $preset = Presets::requireFirstByIdForUpdate($id);
 
-        $preset->assertAvailable();
+            $preset->assertAvailable();
 
-        Products::releaseByPresetId($this->db, $id);
+            Products::releaseByPresetId($this->db, $id);
 
-        $preset->deleteOrFail();
+            $preset->deleteOrFail();
 
-        return DeletedResourceOutput::fromValues(id: $id);
+            return DeletedResourceOutput::fromValues(id: $id);
+        });
     }
 
     /**
@@ -459,26 +455,28 @@ final class PresetsController extends AbstractApiController
      */
     private function removeProduct(int $presetId, int $productId): PresetOutput
     {
-        $preset = Presets::requireFirstByIdForUpdate($presetId);
+        return $this->transaction(function () use ($presetId, $productId): PresetOutput {
+            $preset = Presets::requireFirstByIdForUpdate($presetId);
 
-        $preset->assertAvailable();
+            $preset->assertAvailable();
 
-        $product = Products::requireFirstByIdForUpdate($productId);
+            $product = Products::requireFirstByIdForUpdate($productId);
 
-        $product->assertPresetId($presetId);
+            $product->assertPresetId($presetId);
 
-        $preset->assertCanRemoveProduct();
+            $preset->assertCanRemoveProduct();
 
-        $product->releaseFromPreset();
+            $product->releaseFromPreset();
 
-        $product->updateOrFail();
+            $product->updateOrFail();
 
-        Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
+            Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
 
-        $preset = Presets::findFirstByIdForUpdate($presetId)
-            ?? throw new \LogicException('Expected the locked preset.');
+            $preset = Presets::findFirstByIdForUpdate($presetId)
+                ?? throw new \LogicException('Expected the locked preset.');
 
-        return PresetOutput::fromModel($preset);
+            return PresetOutput::fromModel($preset);
+        });
     }
 
     /**
@@ -489,14 +487,16 @@ final class PresetsController extends AbstractApiController
      */
     private function updatePreset(int $id, PresetsUpdateInput $input): PresetOutput
     {
-        $preset = Presets::requireFirstByIdForUpdate($id);
+        return $this->transaction(function () use ($id, $input): PresetOutput {
+            $preset = Presets::requireFirstByIdForUpdate($id);
 
-        $preset->assertAvailable();
+            $preset->assertAvailable();
 
-        $preset->applyUpdate($input->name, $input->price);
+            $preset->applyUpdate($input->name, $input->price);
 
-        $preset->updateOrFail();
+            $preset->updateOrFail();
 
-        return PresetOutput::fromModel($preset);
+            return PresetOutput::fromModel($preset);
+        });
     }
 }
