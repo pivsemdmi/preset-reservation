@@ -534,3 +534,29 @@ When products in a preset change, the app locks the preset before it locks the p
 - Reserved presets and their products cannot be changed or deleted.
 - When a manager deletes an available preset, its products become free.
 - The app does not store the identity of the customer who reserved a preset.
+
+## Development notes
+
+This is my first project with Phalcon and Volt. Before this project, I worked mostly with Laravel and Symfony.
+
+I wanted to learn how Phalcon works and use its own tools and features.
+
+### Development
+
+- Read the documentation and studied the INVO and Vökuró examples.
+- Adapted the Phalcon Crest MVC scaffold.
+- Set up DI, service providers, routing, and error handling.
+- Learned how Active Record works in Phalcon.
+- Added Phinx for migrations and seeds.
+- Set up PHPUnit, Talon, and a separate test database.
+- Set up PHPStan level 10, IDE stubs, and code style checks.
+- Added Volt and Vue 3 without a frontend build step.
+- Used Valinor for input validation and typed Input/Output classes for the API.
+
+### Next steps
+
+- Set common price limits for MySQL, PHP, and JavaScript. Prevent overflow and precision loss.
+- Add idempotency keys for create requests.
+- Add functional tests for basic API scenarios.
+- Add tests for errors, business rules, and concurrent operations.
+- Test performance with more data and review the indexes.
