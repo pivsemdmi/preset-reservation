@@ -343,9 +343,9 @@ final class PresetsController extends AbstractApiController
             ));
         }
 
-        $preset = Presets::findFirstById($presetId);
-
-        if ($preset === null) {
+        try {
+            Presets::requireFirstById($presetId);
+        } catch (PresetNotFound) {
             return $this->notFound();
         }
 
@@ -366,9 +366,9 @@ final class PresetsController extends AbstractApiController
             return $this->unauthenticated();
         }
 
-        $preset = Presets::findFirstById($presetId);
-
-        if ($preset === null) {
+        try {
+            $preset = Presets::requireFirstById($presetId);
+        } catch (PresetNotFound) {
             return $this->notFound();
         }
 

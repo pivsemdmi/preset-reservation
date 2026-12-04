@@ -159,6 +159,15 @@ final class Presets extends Model
      * @param  positive-int   $id
      * @throws PresetNotFound
      */
+    public static function requireFirstById(int $id): self
+    {
+        return self::findFirstById($id) ?? throw PresetNotFound::byId($id);
+    }
+
+    /**
+     * @param  positive-int   $id
+     * @throws PresetNotFound
+     */
     public static function requireFirstByIdForUpdate(int $id): self
     {
         return self::findFirstByIdForUpdate($id) ?? throw PresetNotFound::byId($id);
