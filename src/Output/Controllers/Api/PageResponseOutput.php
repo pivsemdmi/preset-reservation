@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Output\Controllers\Api;
 
+use Phalcon\Contracts\Paginator\Repository;
+
 /**
- * @template-covariant TItem of array<string, mixed>
+ * @phpstan-type PageItem array<string, mixed>
  * @phpstan-type PageMeta array{
  *     page:        int,
  *     per_page:    int,
@@ -14,16 +16,16 @@ namespace App\Output\Controllers\Api;
  * }
  *
  * @implements OutputInterface<array{
- *     data: list<TItem>,
+ *     data: list<PageItem>,
  *     meta: PageMeta,
  * }>
  */
 final readonly class PageResponseOutput implements OutputInterface
 {
     /**
-     * @param list<TItem> $items
+     * @param list<PageItem> $items
      */
-    public function __construct(
+    private function __construct(
         private array $items,
         private int $page,
         private int $perPage,
@@ -33,8 +35,27 @@ final readonly class PageResponseOutput implements OutputInterface
     }
 
     /**
+     * @param list<PageItem> $items
+     */
+    public static function fromRepository(array $items, Repository $paginate): self
+    {
+        $page       = $paginate->getCurrent();
+        $perPage    = $paginate->getLimit();
+        $total      = $paginate->getTotalItems();
+        $totalPages = $paginate->getLast();
+
+        return new self(
+            items: $items,
+            page: $page,
+            perPage: $perPage,
+            total: $total,
+            totalPages: $totalPages,
+        );
+    }
+
+    /**
      * @return array{
-     *     data: list<TItem>,
+     *     data: list<PageItem>,
      *     meta: PageMeta,
      * }
      */

@@ -120,12 +120,9 @@ final class ProductsController extends AbstractApiController
             return $this->pageOutOfRange();
         }
 
-        $output = new PageResponseOutput(
+        $output = PageResponseOutput::fromRepository(
             items: $this->extractPaginateItems($paginate),
-            page: $query->page,
-            perPage: $query->perPage,
-            total: $paginate->getTotalItems(),
-            totalPages: $paginate->getLast(),
+            paginate: $paginate,
         );
 
         return $this->ok($output);
