@@ -81,11 +81,7 @@ final class ProductsController extends AbstractApiController
         }
 
         try {
-            $product = Products::requireFirstById($productId);
-
-            $output = $this->transaction(
-                fn (): DeletedResourceOutput => $this->deleteProduct($productId, $product),
-            );
+            $output = $this->deleteProduct($productId);
         } catch (ProductNotFound) {
             return $this->notFound();
         } catch (ProductMembershipChanged) {
@@ -170,11 +166,7 @@ final class ProductsController extends AbstractApiController
         }
 
         try {
-            $product = Products::requireFirstById($productId);
-
-            $output = $this->transaction(
-                fn (): ProductOutput => $this->updateProduct($productId, $product, $input),
-            );
+            $output = $this->updateProduct($productId, $input);
         } catch (ProductNotFound) {
             return $this->notFound();
         } catch (ProductMembershipChanged) {
@@ -247,11 +239,15 @@ final class ProductsController extends AbstractApiController
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
      */
-    private function deleteProduct(int $id, Products $product): DeletedResourceOutput
+    private function deleteProduct(int $id): DeletedResourceOutput
     {
-        return $product->isFree()
-            ? $this->deleteFreeProduct($id)
-            : $this->deletePresetProduct($id, $product->preset_id);
+        $product = Products::requireFirstById($id);
+
+        return $this->transaction(
+            fn (): DeletedResourceOutput => $product->isFree()
+                    ? $this->deleteFreeProduct($id)
+                    : $this->deletePresetProduct($id, $product->preset_id),
+        );
     }
 
     /**
@@ -362,11 +358,14 @@ final class ProductsController extends AbstractApiController
      */
     private function updateProduct(
         int $id,
-        Products $product,
         ProductsUpdateInput $input,
     ): ProductOutput {
-        return $product->isFree()
-            ? $this->updateFreeProduct($id, $input)
-            : $this->updatePresetProduct($id, $product->preset_id, $input);
+        $product = Products::requireFirstById($id);
+
+        return $this->transaction(
+            fn (): ProductOutput => $product->isFree()
+                    ? $this->updateFreeProduct($id, $input)
+                    : $this->updatePresetProduct($id, $product->preset_id, $input),
+        );
     }
 }
