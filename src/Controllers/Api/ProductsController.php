@@ -81,8 +81,8 @@ final class ProductsController extends AbstractApiController
         try {
             $product = Products::requireFirstById($productId);
 
-            return $this->transaction(
-                fn (): ResponseInterface => $product->isFree()
+            $output = $this->transaction(
+                fn (): DeletedResourceOutput => $product->isFree()
                     ? $this->deleteFreeProduct($productId)
                     : $this->deletePresetProduct($productId, $product->preset_id),
             );
@@ -95,6 +95,8 @@ final class ProductsController extends AbstractApiController
         } catch (PresetRequiresProducts) {
             return $this->conflict('PRESET_REQUIRES_PRODUCTS');
         }
+
+        return $this->deleted(new ItemResponseOutput($output));
     }
 
     public function indexAction(): ResponseInterface
@@ -170,8 +172,8 @@ final class ProductsController extends AbstractApiController
         try {
             $product = Products::requireFirstById($productId);
 
-            return $this->transaction(
-                fn (): ResponseInterface => $product->isFree()
+            $output = $this->transaction(
+                fn (): ProductOutput => $product->isFree()
                     ? $this->updateFreeProduct($productId, $input)
                     : $this->updatePresetProduct($productId, $product->preset_id, $input),
             );
@@ -182,6 +184,8 @@ final class ProductsController extends AbstractApiController
         } catch (PresetReserved) {
             return $this->conflict('PRESET_IS_IMMUTABLE');
         }
+
+        return $this->updated(new ItemResponseOutput($output));
     }
 
     /**
@@ -202,15 +206,13 @@ final class ProductsController extends AbstractApiController
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
      */
-    private function deleteFreeProduct(int $id): ResponseInterface
+    private function deleteFreeProduct(int $id): DeletedResourceOutput
     {
         $product = $this->requireFreeProductForUpdate($id);
 
         $product->deleteOrFail();
 
-        return $this->deleted(new ItemResponseOutput(
-            DeletedResourceOutput::fromValues(id: $id),
-        ));
+        return DeletedResourceOutput::fromValues(id: $id);
     }
 
     /**
@@ -223,7 +225,7 @@ final class ProductsController extends AbstractApiController
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
      */
-    private function deletePresetProduct(int $id, int $presetId): ResponseInterface
+    private function deletePresetProduct(int $id, int $presetId): DeletedResourceOutput
     {
         [$product, $preset] = $this->requirePresetProductForUpdate($id, $presetId);
 
@@ -235,9 +237,7 @@ final class ProductsController extends AbstractApiController
 
         Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
 
-        return $this->deleted(new ItemResponseOutput(
-            DeletedResourceOutput::fromValues(id: $id),
-        ));
+        return DeletedResourceOutput::fromValues(id: $id);
     }
 
     /**
@@ -293,7 +293,7 @@ final class ProductsController extends AbstractApiController
     private function updateFreeProduct(
         int $id,
         ProductsUpdateInput $input,
-    ): ResponseInterface {
+    ): ProductOutput {
         $product = $this->requireFreeProductForUpdate($id);
 
         $product->applyUpdate(
@@ -303,7 +303,7 @@ final class ProductsController extends AbstractApiController
 
         $product->updateOrFail();
 
-        return $this->updated(new ItemResponseOutput(ProductOutput::fromModel($product)));
+        return ProductOutput::fromModel($product);
     }
 
     /**
@@ -319,7 +319,7 @@ final class ProductsController extends AbstractApiController
         int $id,
         int $presetId,
         ProductsUpdateInput $input,
-    ): ResponseInterface {
+    ): ProductOutput {
         [$product, $preset] = $this->requirePresetProductForUpdate($id, $presetId);
 
         $preset->assertAvailable();
@@ -335,6 +335,6 @@ final class ProductsController extends AbstractApiController
             Presets::updateProductTotalPriceById($this->db, $presetId);
         }
 
-        return $this->updated(new ItemResponseOutput(ProductOutput::fromModel($product)));
+        return ProductOutput::fromModel($product);
     }
 }
