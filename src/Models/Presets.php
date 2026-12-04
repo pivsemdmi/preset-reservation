@@ -175,9 +175,11 @@ final class Presets extends Model
 
     /**
      * @param  positive-int            $presetId
+     * @throws PresetNotFound
      * @throws PresetReservationFailed
+     * @throws PresetReserved
      */
-    public static function reserveById(AdapterInterface $db, int $presetId): bool
+    public static function reserveById(AdapterInterface $db, int $presetId): void
     {
         $updated = $db->execute(
             'UPDATE presets SET status = ? WHERE id = ? AND status = ?',
@@ -188,7 +190,13 @@ final class Presets extends Model
             throw PresetReservationFailed::reserveFailed();
         }
 
-        return $db->affectedRows() === 1;
+        if ($db->affectedRows() === 1) {
+            return;
+        }
+
+        self::requireFirstById($presetId);
+
+        throw new PresetReserved();
     }
 
     /**

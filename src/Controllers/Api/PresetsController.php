@@ -332,24 +332,20 @@ final class PresetsController extends AbstractApiController
             return $this->unauthenticated();
         }
 
-        $reserved = Presets::reserveById($this->db, $presetId);
-
-        if ($reserved) {
-            return $this->ok(new ItemResponseOutput(
-                PresetReservationOutput::fromValues(
-                    id: $presetId,
-                    status: Presets::STATUS_RESERVED,
-                ),
-            ));
-        }
-
         try {
-            Presets::requireFirstById($presetId);
+            Presets::reserveById($this->db, $presetId);
         } catch (PresetNotFound) {
             return $this->notFound();
+        } catch (PresetReserved) {
+            return $this->conflict('PRESET_ALREADY_RESERVED');
         }
 
-        return $this->conflict('PRESET_ALREADY_RESERVED');
+        return $this->ok(new ItemResponseOutput(
+            PresetReservationOutput::fromValues(
+                id: $presetId,
+                status: Presets::STATUS_RESERVED,
+            ),
+        ));
     }
 
     public function showAction(string $id): ResponseInterface
