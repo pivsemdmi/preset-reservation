@@ -68,7 +68,7 @@ final class PresetsController extends AbstractApiController
         }
 
         try {
-            return $this->transaction(function () use ($presetId, $input): ResponseInterface {
+            $output = $this->transaction(function () use ($presetId, $input): PresetOutput {
                 $preset = Presets::requireFirstByIdForUpdate($presetId);
 
                 $preset->assertAvailable();
@@ -84,7 +84,7 @@ final class PresetsController extends AbstractApiController
                 $preset = Presets::findFirstByIdForUpdate($presetId)
                     ?? throw new \LogicException('Expected the locked preset.');
 
-                return $this->updated(new ItemResponseOutput(PresetOutput::fromModel($preset)));
+                return PresetOutput::fromModel($preset);
             });
         } catch (PresetNotFound) {
             return $this->notFound();
@@ -95,6 +95,8 @@ final class PresetsController extends AbstractApiController
         } catch (ProductAlreadyAssigned) {
             return $this->conflict('PRODUCT_ALREADY_ASSIGNED');
         }
+
+        return $this->updated(new ItemResponseOutput($output));
     }
 
     /**
@@ -127,7 +129,7 @@ final class PresetsController extends AbstractApiController
         }
 
         try {
-            return $this->transaction(function () use ($input): ResponseInterface {
+            $output = $this->transaction(function () use ($input): PresetOutput {
                 $preset = Presets::newAvailablePreset($input->name, $input->price);
 
                 $preset->createOrFail();
@@ -151,13 +153,15 @@ final class PresetsController extends AbstractApiController
                 $preset = Presets::findFirstByIdForUpdate($presetId)
                     ?? throw new \LogicException('Expected the locked preset.');
 
-                return $this->created(new ItemResponseOutput(PresetOutput::fromModel($preset)));
+                return PresetOutput::fromModel($preset);
             });
         } catch (ProductNotFound) {
             return $this->notFound();
         } catch (ProductAlreadyAssigned) {
             return $this->conflict('PRODUCT_ALREADY_ASSIGNED');
         }
+
+        return $this->created(new ItemResponseOutput($output));
     }
 
     /**
@@ -181,7 +185,7 @@ final class PresetsController extends AbstractApiController
         }
 
         try {
-            return $this->transaction(function () use ($presetId): ResponseInterface {
+            $output = $this->transaction(function () use ($presetId): DeletedResourceOutput {
                 $preset = Presets::requireFirstByIdForUpdate($presetId);
 
                 $preset->assertAvailable();
@@ -190,15 +194,15 @@ final class PresetsController extends AbstractApiController
 
                 $preset->deleteOrFail();
 
-                return $this->deleted(new ItemResponseOutput(
-                    DeletedResourceOutput::fromValues(id: $presetId),
-                ));
+                return DeletedResourceOutput::fromValues(id: $presetId);
             });
         } catch (PresetNotFound) {
             return $this->notFound();
         } catch (PresetReserved) {
             return $this->conflict('PRESET_IS_IMMUTABLE');
         }
+
+        return $this->deleted(new ItemResponseOutput($output));
     }
 
     public function indexAction(): ResponseInterface
@@ -280,7 +284,7 @@ final class PresetsController extends AbstractApiController
         }
 
         try {
-            return $this->transaction(function () use ($presetId, $productId): ResponseInterface {
+            $output = $this->transaction(function () use ($presetId, $productId): PresetOutput {
                 $preset = Presets::requireFirstByIdForUpdate($presetId);
 
                 $preset->assertAvailable();
@@ -300,7 +304,7 @@ final class PresetsController extends AbstractApiController
                 $preset = Presets::findFirstByIdForUpdate($presetId)
                     ?? throw new \LogicException('Expected the locked preset.');
 
-                return $this->updated(new ItemResponseOutput(PresetOutput::fromModel($preset)));
+                return PresetOutput::fromModel($preset);
             });
         } catch (PresetNotFound) {
             return $this->notFound();
@@ -313,6 +317,8 @@ final class PresetsController extends AbstractApiController
         } catch (PresetRequiresProducts) {
             return $this->conflict('PRESET_REQUIRES_PRODUCTS');
         }
+
+        return $this->updated(new ItemResponseOutput($output));
     }
 
     /**
@@ -409,7 +415,7 @@ final class PresetsController extends AbstractApiController
         }
 
         try {
-            return $this->transaction(function () use ($presetId, $input): ResponseInterface {
+            $output = $this->transaction(function () use ($presetId, $input): PresetOutput {
                 $preset = Presets::requireFirstByIdForUpdate($presetId);
 
                 $preset->assertAvailable();
@@ -418,12 +424,14 @@ final class PresetsController extends AbstractApiController
 
                 $preset->updateOrFail();
 
-                return $this->updated(new ItemResponseOutput(PresetOutput::fromModel($preset)));
+                return PresetOutput::fromModel($preset);
             });
         } catch (PresetNotFound) {
             return $this->notFound();
         } catch (PresetReserved) {
             return $this->conflict('PRESET_IS_IMMUTABLE');
         }
+
+        return $this->updated(new ItemResponseOutput($output));
     }
 }
