@@ -22,7 +22,6 @@ use App\Models\Products;
 use App\Output\Controllers\Api\ItemResponseOutput;
 use App\Output\Controllers\Api\PageResponseOutput;
 use App\Output\Controllers\Api\ProductOutput;
-use App\Output\PaginationRows;
 use CuyZ\Valinor\Mapper\MappingError;
 use Phalcon\Http\ResponseInterface;
 
@@ -122,7 +121,7 @@ final class ProductsController extends AbstractApiController
         }
 
         $output = PageResponseOutput::fromRepository(
-            items: ProductOutput::fromRows(PaginationRows::fromRepository($paginate)),
+            items: ProductOutput::fromPaginateRows($paginate),
             paginate: $paginate,
         );
 

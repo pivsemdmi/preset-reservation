@@ -7,7 +7,7 @@ namespace App\Output\Controllers\Api;
 use Phalcon\Contracts\Paginator\Repository;
 
 /**
- * @phpstan-type PageItem array<array-key, mixed>
+ * @phpstan-type PageItem array<string, mixed>
  * @phpstan-type PageMeta array{
  *     page:        positive-int,
  *     per_page:    positive-int,
@@ -39,7 +39,7 @@ final readonly class PageResponseOutput implements OutputInterface
     }
 
     /**
-     * @param list<PageItem> $items
+     * @param list<OutputInterface<PageItem>> $items
      */
     public static function fromRepository(array $items, Repository $paginate): self
     {
@@ -65,7 +65,10 @@ final readonly class PageResponseOutput implements OutputInterface
         }
 
         return new self(
-            items: $items,
+            items: array_map(
+                static fn (OutputInterface $item): array => $item->toArray(),
+                $items,
+            ),
             page: $page,
             perPage: $perPage,
             total: $total,

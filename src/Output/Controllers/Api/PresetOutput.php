@@ -6,6 +6,8 @@ namespace App\Output\Controllers\Api;
 
 use App\Models\Presets;
 use App\Output\OutputRow;
+use App\Output\PaginationRows;
+use Phalcon\Contracts\Paginator\Repository;
 
 /**
  * @phpstan-type PresetData array{
@@ -54,6 +56,14 @@ final readonly class PresetOutput implements OutputInterface
     }
 
     /**
+     * @return list<self>
+     */
+    public static function fromPaginateRows(Repository $paginate): array
+    {
+        return self::fromRows(PaginationRows::fromRepository($paginate));
+    }
+
+    /**
      * @param array<array-key, mixed> $row
      */
     public static function fromRow(array $row): self
@@ -70,14 +80,11 @@ final readonly class PresetOutput implements OutputInterface
 
     /**
      * @param  list<array<array-key, mixed>> $rows
-     * @return list<PresetData>
+     * @return list<self>
      */
     public static function fromRows(array $rows): array
     {
-        return array_map(
-            static fn (array $row): array => self::fromRow($row)->toArray(),
-            $rows,
-        );
+        return array_map(self::fromRow(...), $rows);
     }
 
     /**
