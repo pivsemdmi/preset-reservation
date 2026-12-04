@@ -218,3 +218,190 @@ curl -X POST -H "Authorization: Bearer $C" "$BASE/presets/1/reserve"
 ```
 
 </details>
+
+Create two products:
+
+```sh
+curl -X POST -H "Authorization: Bearer $M" -H 'Content-Type: application/json' \
+  -d '{"name":"Demo product A","price":600}' "$BASE/products"
+curl -X POST -H "Authorization: Bearer $M" -H 'Content-Type: application/json' \
+  -d '{"name":"Demo product B","price":900}' "$BASE/products"
+```
+
+<details>
+<summary>Responses</summary>
+
+Create product A (201):
+
+```json
+{
+  "data": {
+    "id": 28,
+    "name": "Demo product A",
+    "price": 600,
+    "preset_id": null
+  }
+}
+```
+
+Create product B (201):
+
+```json
+{
+  "data": {
+    "id": 29,
+    "name": "Demo product B",
+    "price": 900,
+    "preset_id": null
+  }
+}
+```
+
+</details>
+
+Use the product IDs from the responses:
+
+```sh
+A=28
+B=29
+```
+
+Create a preset:
+
+```sh
+curl -X POST -H "Authorization: Bearer $M" -H 'Content-Type: application/json' \
+  -d "{\"name\":\"Demo preset\",\"price\":1200,\"product_ids\":[$A]}" "$BASE/presets"
+```
+
+<details>
+<summary>Response</summary>
+
+201:
+
+```json
+{
+  "data": {
+    "id": 13,
+    "name": "Demo preset",
+    "status": "available",
+    "product_count": 1,
+    "total_price": 600,
+    "price": 1200
+  }
+}
+```
+
+</details>
+
+Use the preset ID from the response:
+
+```sh
+P=13
+```
+
+Add a product and update prices:
+
+```sh
+curl -X POST -H "Authorization: Bearer $M" -H 'Content-Type: application/json' \
+  -d "{\"product_id\":$B}" "$BASE/presets/$P/products"
+curl -X PATCH -H "Authorization: Bearer $M" -H 'Content-Type: application/json' \
+  -d '{"price":700}' "$BASE/products/$A"
+curl -X PATCH -H "Authorization: Bearer $M" -H 'Content-Type: application/json' \
+  -d '{"price":1300}' "$BASE/presets/$P"
+```
+
+<details>
+<summary>Responses</summary>
+
+Add product B (200):
+
+```json
+{
+  "data": {
+    "id": 13,
+    "name": "Demo preset",
+    "status": "available",
+    "product_count": 2,
+    "total_price": 1500,
+    "price": 1200
+  }
+}
+```
+
+Update product A (200):
+
+```json
+{
+  "data": {
+    "id": 28,
+    "name": "Demo product A",
+    "price": 700,
+    "preset_id": 13
+  }
+}
+```
+
+Update the preset (200):
+
+```json
+{
+  "data": {
+    "id": 13,
+    "name": "Demo preset",
+    "status": "available",
+    "product_count": 2,
+    "total_price": 1600,
+    "price": 1300
+  }
+}
+```
+
+</details>
+
+Detach a product, delete it, and delete the preset:
+
+```sh
+curl -X DELETE -H "Authorization: Bearer $M" "$BASE/presets/$P/products/$B"
+curl -X DELETE -H "Authorization: Bearer $M" "$BASE/products/$B"
+curl -X DELETE -H "Authorization: Bearer $M" "$BASE/presets/$P"
+```
+
+<details>
+<summary>Responses</summary>
+
+Remove product B from the preset (200):
+
+```json
+{
+  "data": {
+    "id": 13,
+    "name": "Demo preset",
+    "status": "available",
+    "product_count": 1,
+    "total_price": 700,
+    "price": 1300
+  }
+}
+```
+
+Delete product B (200):
+
+```json
+{
+  "data": {
+    "id": 29
+  }
+}
+```
+
+Delete the preset (200):
+
+```json
+{
+  "data": {
+    "id": 13
+  }
+}
+```
+
+</details>
