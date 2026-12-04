@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Output\Controllers\Api;
 
+use App\Output\OutputRow;
 use Phalcon\Mvc\Model\ResultsetInterface;
 
 /**
@@ -28,21 +29,9 @@ final readonly class PresetPreviewProductOutput
      */
     public static function fromRow(array $row): self
     {
-        if (!array_key_exists('name', $row) || !is_string($row['name'])) {
-            throw new \LogicException('Expected a product name.');
-        }
-
-        if (
-            !array_key_exists('price', $row)
-            || !is_int($row['price'])
-            || $row['price'] < 0
-        ) {
-            throw new \LogicException('Expected a nonnegative integer product price.');
-        }
-
         return new self(
-            name: $row['name'],
-            price: $row['price'],
+            name: OutputRow::requireString($row, 'name'),
+            price: OutputRow::requireNonnegativeInt($row, 'price'),
         );
     }
 
