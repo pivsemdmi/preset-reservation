@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Plugins;
 
+use App\Exceptions\Plugins\ManagerRoleRequired;
+use App\Exceptions\Plugins\Unauthenticated;
 use Phalcon\Di\Injectable;
 
 final class AuthenticationPlugin extends Injectable
@@ -12,6 +14,29 @@ final class AuthenticationPlugin extends Injectable
         private readonly string $clientToken,
         private readonly string $managerToken,
     ) {
+    }
+
+    /**
+     * @throws Unauthenticated
+     */
+    public function assertAuthenticated(): void
+    {
+        if (!$this->isAuthenticated()) {
+            throw new Unauthenticated();
+        }
+    }
+
+    /**
+     * @throws ManagerRoleRequired
+     * @throws Unauthenticated
+     */
+    public function assertManagerRole(): void
+    {
+        $this->assertAuthenticated();
+
+        if (!$this->hasManagerRole()) {
+            throw new ManagerRoleRequired();
+        }
     }
 
     public function hasManagerRole(): bool

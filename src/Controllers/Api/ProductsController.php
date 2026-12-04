@@ -14,6 +14,8 @@ use App\Exceptions\Models\ProductCreationFailed;
 use App\Exceptions\Models\ProductDeletionFailed;
 use App\Exceptions\Models\ProductNotFound;
 use App\Exceptions\Models\ProductUpdateFailed;
+use App\Exceptions\Plugins\ManagerRoleRequired;
+use App\Exceptions\Plugins\Unauthenticated;
 use App\Input\Controllers\Api\ProductsCreateInput;
 use App\Input\Controllers\Api\ProductsIndexInput;
 use App\Input\Controllers\Api\ProductsUpdateInput;
@@ -33,11 +35,11 @@ final class ProductsController extends AbstractApiController
      */
     public function createAction(): ResponseInterface
     {
-        if (!$this->authentication->isAuthenticated()) {
+        try {
+            $this->assertManagerRole();
+        } catch (Unauthenticated) {
             return $this->unauthenticated();
-        }
-
-        if (!$this->authentication->hasManagerRole()) {
+        } catch (ManagerRoleRequired) {
             return $this->forbidden();
         }
 
@@ -64,11 +66,11 @@ final class ProductsController extends AbstractApiController
             return $this->notFound();
         }
 
-        if (!$this->authentication->isAuthenticated()) {
+        try {
+            $this->assertManagerRole();
+        } catch (Unauthenticated) {
             return $this->unauthenticated();
-        }
-
-        if (!$this->authentication->hasManagerRole()) {
+        } catch (ManagerRoleRequired) {
             return $this->forbidden();
         }
 
@@ -91,11 +93,11 @@ final class ProductsController extends AbstractApiController
 
     public function indexAction(): ResponseInterface
     {
-        if (!$this->authentication->isAuthenticated()) {
+        try {
+            $this->assertManagerRole();
+        } catch (Unauthenticated) {
             return $this->unauthenticated();
-        }
-
-        if (!$this->authentication->hasManagerRole()) {
+        } catch (ManagerRoleRequired) {
             return $this->forbidden();
         }
 
@@ -139,11 +141,11 @@ final class ProductsController extends AbstractApiController
             return $this->notFound();
         }
 
-        if (!$this->authentication->isAuthenticated()) {
+        try {
+            $this->assertManagerRole();
+        } catch (Unauthenticated) {
             return $this->unauthenticated();
-        }
-
-        if (!$this->authentication->hasManagerRole()) {
+        } catch (ManagerRoleRequired) {
             return $this->forbidden();
         }
 

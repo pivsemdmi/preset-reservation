@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Exceptions\Controllers\PageOutOfRange;
+use App\Exceptions\Plugins\ManagerRoleRequired;
+use App\Exceptions\Plugins\Unauthenticated;
 use App\Plugins\AuthenticationPlugin;
 use CuyZ\Valinor\Mapper\TreeMapper;
 use Phalcon\Contracts\Paginator\Repository;
@@ -18,6 +20,23 @@ use Phalcon\Paginator\Adapter\Model as ModelPaginator;
  */
 abstract class AbstractController extends Controller
 {
+    /**
+     * @throws Unauthenticated
+     */
+    protected function assertAuthenticated(): void
+    {
+        $this->authentication->assertAuthenticated();
+    }
+
+    /**
+     * @throws ManagerRoleRequired
+     * @throws Unauthenticated
+     */
+    protected function assertManagerRole(): void
+    {
+        $this->authentication->assertManagerRole();
+    }
+
     /**
      * @return false|positive-int
      */

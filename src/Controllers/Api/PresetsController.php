@@ -17,6 +17,8 @@ use App\Exceptions\Models\PresetUpdateFailed;
 use App\Exceptions\Models\ProductAlreadyAssigned;
 use App\Exceptions\Models\ProductNotFound;
 use App\Exceptions\Models\ProductUpdateFailed;
+use App\Exceptions\Plugins\ManagerRoleRequired;
+use App\Exceptions\Plugins\Unauthenticated;
 use App\Input\Controllers\Api\PresetsAddProductInput;
 use App\Input\Controllers\Api\PresetsCreateInput;
 use App\Input\Controllers\Api\PresetsIndexInput;
@@ -46,11 +48,11 @@ final class PresetsController extends AbstractApiController
             return $this->notFound();
         }
 
-        if (!$this->authentication->isAuthenticated()) {
+        try {
+            $this->assertManagerRole();
+        } catch (Unauthenticated) {
             return $this->unauthenticated();
-        }
-
-        if (!$this->authentication->hasManagerRole()) {
+        } catch (ManagerRoleRequired) {
             return $this->forbidden();
         }
 
@@ -99,11 +101,11 @@ final class PresetsController extends AbstractApiController
      */
     public function createAction(): ResponseInterface
     {
-        if (!$this->authentication->isAuthenticated()) {
+        try {
+            $this->assertManagerRole();
+        } catch (Unauthenticated) {
             return $this->unauthenticated();
-        }
-
-        if (!$this->authentication->hasManagerRole()) {
+        } catch (ManagerRoleRequired) {
             return $this->forbidden();
         }
 
@@ -167,11 +169,11 @@ final class PresetsController extends AbstractApiController
             return $this->notFound();
         }
 
-        if (!$this->authentication->isAuthenticated()) {
+        try {
+            $this->assertManagerRole();
+        } catch (Unauthenticated) {
             return $this->unauthenticated();
-        }
-
-        if (!$this->authentication->hasManagerRole()) {
+        } catch (ManagerRoleRequired) {
             return $this->forbidden();
         }
 
@@ -198,7 +200,9 @@ final class PresetsController extends AbstractApiController
 
     public function indexAction(): ResponseInterface
     {
-        if (!$this->authentication->isAuthenticated()) {
+        try {
+            $this->assertAuthenticated();
+        } catch (Unauthenticated) {
             return $this->unauthenticated();
         }
 
@@ -269,11 +273,11 @@ final class PresetsController extends AbstractApiController
             return $this->notFound();
         }
 
-        if (!$this->authentication->isAuthenticated()) {
+        try {
+            $this->assertManagerRole();
+        } catch (Unauthenticated) {
             return $this->unauthenticated();
-        }
-
-        if (!$this->authentication->hasManagerRole()) {
+        } catch (ManagerRoleRequired) {
             return $this->forbidden();
         }
 
@@ -324,7 +328,9 @@ final class PresetsController extends AbstractApiController
             return $this->notFound();
         }
 
-        if (!$this->authentication->isAuthenticated()) {
+        try {
+            $this->assertAuthenticated();
+        } catch (Unauthenticated) {
             return $this->unauthenticated();
         }
 
@@ -356,7 +362,9 @@ final class PresetsController extends AbstractApiController
             return $this->notFound();
         }
 
-        if (!$this->authentication->isAuthenticated()) {
+        try {
+            $this->assertAuthenticated();
+        } catch (Unauthenticated) {
             return $this->unauthenticated();
         }
 
@@ -386,11 +394,11 @@ final class PresetsController extends AbstractApiController
             return $this->notFound();
         }
 
-        if (!$this->authentication->isAuthenticated()) {
+        try {
+            $this->assertManagerRole();
+        } catch (Unauthenticated) {
             return $this->unauthenticated();
-        }
-
-        if (!$this->authentication->hasManagerRole()) {
+        } catch (ManagerRoleRequired) {
             return $this->forbidden();
         }
 
