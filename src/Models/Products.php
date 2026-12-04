@@ -47,6 +47,7 @@ final class Products extends Model
     }
 
     /**
+     * @phpstan-assert positive-int $this->id
      * @throws ProductCreationFailed
      */
     public function createOrFail(): void
