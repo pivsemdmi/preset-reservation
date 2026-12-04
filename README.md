@@ -515,3 +515,15 @@ The foreign key index on `preset_id` helps find products of a preset and calcula
 ## Pagination
 
 Offset pagination allows users to select a page by number. Large offsets make queries slower.
+
+## Concurrent reservations
+
+```sql
+UPDATE presets
+SET status = 'reserved'
+WHERE id = ? AND status = 'available';
+```
+
+InnoDB row locks allow only one request to change the status. The app checks how many rows the query changed.
+
+When products in a preset change, the app locks the preset before it locks the products.
