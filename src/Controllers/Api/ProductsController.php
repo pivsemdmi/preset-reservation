@@ -227,6 +227,8 @@ final class ProductsController extends AbstractApiController
     {
         [$product, $preset] = $this->lockPresetProduct($id, $presetId);
 
+        $preset->assertAvailable();
+
         $preset->assertCanRemoveProduct();
 
         $product->deleteOrFail();
@@ -260,7 +262,6 @@ final class ProductsController extends AbstractApiController
      * @param  positive-int             $id
      * @param  positive-int             $presetId
      * @return array{Products, Presets}
-     * @throws PresetReserved
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
      */
@@ -279,8 +280,6 @@ final class ProductsController extends AbstractApiController
         } catch (ProductPresetMismatch $exception) {
             throw ProductMembershipChanged::fromProductPresetMismatch($exception);
         }
-
-        $preset->assertAvailable();
 
         return [$product, $preset];
     }
@@ -329,7 +328,9 @@ final class ProductsController extends AbstractApiController
         int $presetId,
         ProductsUpdateInput $input,
     ): ResponseInterface {
-        [$product] = $this->lockPresetProduct($id, $presetId);
+        [$product, $preset] = $this->lockPresetProduct($id, $presetId);
+
+        $preset->assertAvailable();
 
         $this->saveProductUpdate($product, $input);
 
