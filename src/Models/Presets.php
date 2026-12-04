@@ -9,6 +9,7 @@ use App\Exceptions\Models\PresetDeletionFailed;
 use App\Exceptions\Models\PresetNotFound;
 use App\Exceptions\Models\PresetProductTotalPriceUpdateFailed;
 use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
+use App\Exceptions\Models\PresetRequiresProducts;
 use App\Exceptions\Models\PresetReservationFailed;
 use App\Exceptions\Models\PresetReserved;
 use App\Exceptions\Models\PresetUpdateFailed;
@@ -47,6 +48,16 @@ final class Presets extends Model
     {
         if ($this->isReserved()) {
             throw new PresetReserved();
+        }
+    }
+
+    /**
+     * @throws PresetRequiresProducts
+     */
+    public function assertCanRemoveProduct(): void
+    {
+        if ($this->hasOneProduct()) {
+            throw new PresetRequiresProducts();
         }
     }
 

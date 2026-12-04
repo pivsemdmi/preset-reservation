@@ -10,6 +10,7 @@ use App\Exceptions\Controllers\PageOutOfRange;
 use App\Exceptions\Controllers\ProductMembershipChanged;
 use App\Exceptions\Models\PresetProductTotalPriceUpdateFailed;
 use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
+use App\Exceptions\Models\PresetRequiresProducts;
 use App\Exceptions\Models\PresetReserved;
 use App\Exceptions\Models\ProductCreationFailed;
 use App\Exceptions\Models\ProductDeletionFailed;
@@ -89,6 +90,8 @@ final class ProductsController extends AbstractApiController
             return $this->conflict('PRODUCT_MEMBERSHIP_CHANGED');
         } catch (PresetReserved) {
             return $this->conflict('PRESET_IS_IMMUTABLE');
+        } catch (PresetRequiresProducts) {
+            return $this->conflict('PRESET_REQUIRES_PRODUCTS');
         }
     }
 
@@ -212,6 +215,7 @@ final class ProductsController extends AbstractApiController
      * @param  positive-int                    $id
      * @param  positive-int                    $presetId
      * @throws PresetProductTotalsUpdateFailed
+     * @throws PresetRequiresProducts
      * @throws PresetReserved
      * @throws ProductDeletionFailed
      * @throws ProductMembershipChanged
@@ -221,9 +225,7 @@ final class ProductsController extends AbstractApiController
     {
         [$product, $preset] = $this->lockPresetProduct($id, $presetId);
 
-        if ($preset->hasOneProduct()) {
-            return $this->conflict('PRESET_REQUIRES_PRODUCTS');
-        }
+        $preset->assertCanRemoveProduct();
 
         $product->deleteOrFail();
 

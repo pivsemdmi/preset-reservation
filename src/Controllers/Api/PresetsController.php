@@ -12,6 +12,7 @@ use App\Exceptions\Models\PresetDeletionFailed;
 use App\Exceptions\Models\PresetNotFound;
 use App\Exceptions\Models\PresetProductsReleaseFailed;
 use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
+use App\Exceptions\Models\PresetRequiresProducts;
 use App\Exceptions\Models\PresetReservationFailed;
 use App\Exceptions\Models\PresetReserved;
 use App\Exceptions\Models\PresetUpdateFailed;
@@ -289,9 +290,7 @@ final class PresetsController extends AbstractApiController
                     return $this->notFound();
                 }
 
-                if ($preset->hasOneProduct()) {
-                    return $this->conflict('PRESET_REQUIRES_PRODUCTS');
-                }
+                $preset->assertCanRemoveProduct();
 
                 $product->releaseFromPreset();
 
@@ -310,6 +309,8 @@ final class PresetsController extends AbstractApiController
             return $this->conflict('PRESET_IS_IMMUTABLE');
         } catch (ProductNotFound) {
             return $this->notFound();
+        } catch (PresetRequiresProducts) {
+            return $this->conflict('PRESET_REQUIRES_PRODUCTS');
         }
     }
 
