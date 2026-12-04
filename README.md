@@ -79,3 +79,34 @@ Start the app and run:
 docker compose exec app composer migrate:test &&
 docker compose exec app composer check
 ```
+
+## API
+
+Use `Authorization: Bearer <token>` and `Content-Type: application/json` for JSON bodies.
+
+| Method | Path                                     | Role            | Success |
+|--------|------------------------------------------|-----------------|---------|
+| GET    | `/api/presets`                           | Client, Manager | 200     |
+| GET    | `/api/presets/{id}`                      | Client, Manager | 200     |
+| POST   | `/api/presets/{id}/reserve`              | Client, Manager | 200     |
+| POST   | `/api/presets`                           | Manager         | 201     |
+| PATCH  | `/api/presets/{id}`                      | Manager         | 200     |
+| DELETE | `/api/presets/{id}`                      | Manager         | 200     |
+| POST   | `/api/presets/{id}/products`             | Manager         | 200     |
+| DELETE | `/api/presets/{id}/products/{productId}` | Manager         | 200     |
+| GET    | `/api/products`                          | Manager         | 200     |
+| POST   | `/api/products`                          | Manager         | 201     |
+| PATCH  | `/api/products/{id}`                     | Manager         | 200     |
+| DELETE | `/api/products/{id}`                     | Manager         | 200     |
+
+### List parameters
+
+| Parameter   | Values                               | Default |
+|-------------|--------------------------------------|---------|
+| `page`      | Positive integer                     | `1`     |
+| `per_page`  | 1–10                                 | `10`    |
+| `status`    | `available`, `reserved`              | All     |
+| `sort`      | `id`, `total_price`, `product_count` | `id`    |
+| `direction` | `asc`, `desc`                        | `asc`   |
+
+`status`, `sort`, and `direction` apply only to presets.
