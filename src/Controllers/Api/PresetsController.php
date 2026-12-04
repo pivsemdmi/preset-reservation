@@ -68,24 +68,9 @@ final class PresetsController extends AbstractApiController
         }
 
         try {
-            $output = $this->transaction(function () use ($presetId, $input): PresetOutput {
-                $preset = Presets::requireFirstByIdForUpdate($presetId);
-
-                $preset->assertAvailable();
-
-                $product = Products::requireFirstByIdForUpdate($input->productId);
-
-                $product->assignToPreset($presetId);
-
-                $product->updateOrFail();
-
-                Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
-
-                $preset = Presets::findFirstByIdForUpdate($presetId)
-                    ?? throw new \LogicException('Expected the locked preset.');
-
-                return PresetOutput::fromModel($preset);
-            });
+            $output = $this->transaction(
+                fn (): PresetOutput => $this->addProduct($presetId, $input),
+            );
         } catch (PresetNotFound) {
             return $this->notFound();
         } catch (PresetReserved) {
@@ -129,32 +114,9 @@ final class PresetsController extends AbstractApiController
         }
 
         try {
-            $output = $this->transaction(function () use ($input): PresetOutput {
-                $preset = Presets::newAvailablePreset($input->name, $input->price);
-
-                $preset->createOrFail();
-
-                $presetId = $preset->id;
-
-                $productIds = $input->productIds;
-
-                sort($productIds);
-
-                foreach ($productIds as $productId) {
-                    $product = Products::requireFirstByIdForUpdate($productId);
-
-                    $product->assignToPreset($presetId);
-
-                    $product->updateOrFail();
-                }
-
-                Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
-
-                $preset = Presets::findFirstByIdForUpdate($presetId)
-                    ?? throw new \LogicException('Expected the locked preset.');
-
-                return PresetOutput::fromModel($preset);
-            });
+            $output = $this->transaction(
+                fn (): PresetOutput => $this->createPreset($input),
+            );
         } catch (ProductNotFound) {
             return $this->notFound();
         } catch (ProductAlreadyAssigned) {
@@ -185,17 +147,9 @@ final class PresetsController extends AbstractApiController
         }
 
         try {
-            $output = $this->transaction(function () use ($presetId): DeletedResourceOutput {
-                $preset = Presets::requireFirstByIdForUpdate($presetId);
-
-                $preset->assertAvailable();
-
-                Products::releaseByPresetId($this->db, $presetId);
-
-                $preset->deleteOrFail();
-
-                return DeletedResourceOutput::fromValues(id: $presetId);
-            });
+            $output = $this->transaction(
+                fn (): DeletedResourceOutput => $this->deletePreset($presetId),
+            );
         } catch (PresetNotFound) {
             return $this->notFound();
         } catch (PresetReserved) {
@@ -284,28 +238,9 @@ final class PresetsController extends AbstractApiController
         }
 
         try {
-            $output = $this->transaction(function () use ($presetId, $productId): PresetOutput {
-                $preset = Presets::requireFirstByIdForUpdate($presetId);
-
-                $preset->assertAvailable();
-
-                $product = Products::requireFirstByIdForUpdate($productId);
-
-                $product->assertPresetId($presetId);
-
-                $preset->assertCanRemoveProduct();
-
-                $product->releaseFromPreset();
-
-                $product->updateOrFail();
-
-                Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
-
-                $preset = Presets::findFirstByIdForUpdate($presetId)
-                    ?? throw new \LogicException('Expected the locked preset.');
-
-                return PresetOutput::fromModel($preset);
-            });
+            $output = $this->transaction(
+                fn (): PresetOutput => $this->removeProduct($presetId, $productId),
+            );
         } catch (PresetNotFound) {
             return $this->notFound();
         } catch (PresetReserved) {
@@ -415,17 +350,9 @@ final class PresetsController extends AbstractApiController
         }
 
         try {
-            $output = $this->transaction(function () use ($presetId, $input): PresetOutput {
-                $preset = Presets::requireFirstByIdForUpdate($presetId);
-
-                $preset->assertAvailable();
-
-                $preset->applyUpdate($input->name, $input->price);
-
-                $preset->updateOrFail();
-
-                return PresetOutput::fromModel($preset);
-            });
+            $output = $this->transaction(
+                fn (): PresetOutput => $this->updatePreset($presetId, $input),
+            );
         } catch (PresetNotFound) {
             return $this->notFound();
         } catch (PresetReserved) {
@@ -433,5 +360,143 @@ final class PresetsController extends AbstractApiController
         }
 
         return $this->updated(new ItemResponseOutput($output));
+    }
+
+    /**
+     * @param  positive-int                    $presetId
+     * @throws PresetNotFound
+     * @throws PresetProductTotalsUpdateFailed
+     * @throws PresetReserved
+     * @throws ProductAlreadyAssigned
+     * @throws ProductNotFound
+     * @throws ProductUpdateFailed
+     */
+    private function addProduct(int $presetId, PresetsAddProductInput $input): PresetOutput
+    {
+        $preset = Presets::requireFirstByIdForUpdate($presetId);
+
+        $preset->assertAvailable();
+
+        $product = Products::requireFirstByIdForUpdate($input->productId);
+
+        $product->assignToPreset($presetId);
+
+        $product->updateOrFail();
+
+        Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
+
+        $preset = Presets::findFirstByIdForUpdate($presetId)
+            ?? throw new \LogicException('Expected the locked preset.');
+
+        return PresetOutput::fromModel($preset);
+    }
+
+    /**
+     * @throws PresetCreationFailed
+     * @throws PresetProductTotalsUpdateFailed
+     * @throws ProductAlreadyAssigned
+     * @throws ProductNotFound
+     * @throws ProductUpdateFailed
+     */
+    private function createPreset(PresetsCreateInput $input): PresetOutput
+    {
+        $preset = Presets::newAvailablePreset($input->name, $input->price);
+
+        $preset->createOrFail();
+
+        $presetId = $preset->id;
+
+        $productIds = $input->productIds;
+
+        sort($productIds);
+
+        foreach ($productIds as $productId) {
+            $product = Products::requireFirstByIdForUpdate($productId);
+
+            $product->assignToPreset($presetId);
+
+            $product->updateOrFail();
+        }
+
+        Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
+
+        $preset = Presets::findFirstByIdForUpdate($presetId)
+            ?? throw new \LogicException('Expected the locked preset.');
+
+        return PresetOutput::fromModel($preset);
+    }
+
+    /**
+     * @param  positive-int                $id
+     * @throws PresetDeletionFailed
+     * @throws PresetNotFound
+     * @throws PresetProductsReleaseFailed
+     * @throws PresetReserved
+     */
+    private function deletePreset(int $id): DeletedResourceOutput
+    {
+        $preset = Presets::requireFirstByIdForUpdate($id);
+
+        $preset->assertAvailable();
+
+        Products::releaseByPresetId($this->db, $id);
+
+        $preset->deleteOrFail();
+
+        return DeletedResourceOutput::fromValues(id: $id);
+    }
+
+    /**
+     * @param  positive-int                    $presetId
+     * @param  positive-int                    $productId
+     * @throws PresetNotFound
+     * @throws PresetProductTotalsUpdateFailed
+     * @throws PresetRequiresProducts
+     * @throws PresetReserved
+     * @throws ProductNotFound
+     * @throws ProductPresetMismatch
+     * @throws ProductUpdateFailed
+     */
+    private function removeProduct(int $presetId, int $productId): PresetOutput
+    {
+        $preset = Presets::requireFirstByIdForUpdate($presetId);
+
+        $preset->assertAvailable();
+
+        $product = Products::requireFirstByIdForUpdate($productId);
+
+        $product->assertPresetId($presetId);
+
+        $preset->assertCanRemoveProduct();
+
+        $product->releaseFromPreset();
+
+        $product->updateOrFail();
+
+        Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
+
+        $preset = Presets::findFirstByIdForUpdate($presetId)
+            ?? throw new \LogicException('Expected the locked preset.');
+
+        return PresetOutput::fromModel($preset);
+    }
+
+    /**
+     * @param  positive-int       $id
+     * @throws PresetNotFound
+     * @throws PresetReserved
+     * @throws PresetUpdateFailed
+     */
+    private function updatePreset(int $id, PresetsUpdateInput $input): PresetOutput
+    {
+        $preset = Presets::requireFirstByIdForUpdate($id);
+
+        $preset->assertAvailable();
+
+        $preset->applyUpdate($input->name, $input->price);
+
+        $preset->updateOrFail();
+
+        return PresetOutput::fromModel($preset);
     }
 }
