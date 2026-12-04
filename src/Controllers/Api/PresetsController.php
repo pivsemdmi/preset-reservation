@@ -27,6 +27,7 @@ use App\Output\Controllers\Api\ItemResponseOutput;
 use App\Output\Controllers\Api\PageResponseOutput;
 use App\Output\Controllers\Api\PresetOutput;
 use App\Output\Controllers\Api\PresetPreviewOutput;
+use App\Output\PaginationRows;
 use CuyZ\Valinor\Mapper\MappingError;
 use Phalcon\Http\ResponseInterface;
 
@@ -246,7 +247,7 @@ final class PresetsController extends AbstractApiController
         }
 
         $output = PageResponseOutput::fromRepository(
-            items: $this->extractPaginateItems($paginate),
+            items: PaginationRows::fromRepository($paginate),
             paginate: $paginate,
         );
 

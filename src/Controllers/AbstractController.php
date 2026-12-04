@@ -9,7 +9,6 @@ use App\Plugins\AuthenticationPlugin;
 use CuyZ\Valinor\Mapper\TreeMapper;
 use Phalcon\Contracts\Paginator\Repository;
 use Phalcon\Mvc\Controller;
-use Phalcon\Mvc\Model\ResultsetInterface;
 use Phalcon\Mvc\ModelInterface;
 use Phalcon\Paginator\Adapter\Model as ModelPaginator;
 
@@ -19,23 +18,6 @@ use Phalcon\Paginator\Adapter\Model as ModelPaginator;
  */
 abstract class AbstractController extends Controller
 {
-    /**
-     * @return list<array<string, mixed>>
-     */
-    protected function extractPaginateItems(Repository $paginate): array
-    {
-        $items = $paginate->getItems();
-
-        /** @var list<array<string, mixed>> */
-        return match (true) {
-            $items instanceof ResultsetInterface => $items->toArray(),
-            is_array($items)                     => $items,
-            default                              => throw new \LogicException(
-                'Expected a result set or an empty array.',
-            ),
-        };
-    }
-
     /**
      * @return false|positive-int
      */
