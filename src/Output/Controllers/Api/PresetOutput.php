@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Output\Controllers\Api;
 
 use App\Models\Presets;
+use App\Output\OutputRow;
 
 /**
  * @phpstan-type PresetData array{
@@ -49,6 +50,33 @@ final readonly class PresetOutput implements OutputInterface
                 'Expected a preset total price.',
             ),
             price: $preset->price ?? throw new \LogicException('Expected a preset price.'),
+        );
+    }
+
+    /**
+     * @param array<array-key, mixed> $row
+     */
+    public static function fromRow(array $row): self
+    {
+        return new self(
+            id: OutputRow::requirePositiveInt($row, 'id'),
+            name: OutputRow::requireString($row, 'name'),
+            status: OutputRow::requireString($row, 'status'),
+            productCount: OutputRow::requireNonnegativeInt($row, 'product_count'),
+            totalPrice: OutputRow::requireNonnegativeInt($row, 'total_price'),
+            price: OutputRow::requireNonnegativeInt($row, 'price'),
+        );
+    }
+
+    /**
+     * @param  list<array<array-key, mixed>> $rows
+     * @return list<PresetData>
+     */
+    public static function fromRows(array $rows): array
+    {
+        return array_map(
+            static fn (array $row): array => self::fromRow($row)->toArray(),
+            $rows,
         );
     }
 

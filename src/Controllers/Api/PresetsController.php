@@ -247,7 +247,7 @@ final class PresetsController extends AbstractApiController
         }
 
         $output = PageResponseOutput::fromRepository(
-            items: PaginationRows::fromRepository($paginate),
+            items: PresetOutput::fromRows(PaginationRows::fromRepository($paginate)),
             paginate: $paginate,
         );
 
