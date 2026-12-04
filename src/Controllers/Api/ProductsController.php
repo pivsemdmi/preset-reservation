@@ -84,9 +84,7 @@ final class ProductsController extends AbstractApiController
             $product = Products::requireFirstById($productId);
 
             $output = $this->transaction(
-                fn (): DeletedResourceOutput => $product->isFree()
-                    ? $this->deleteFreeProduct($productId)
-                    : $this->deletePresetProduct($productId, $product->preset_id),
+                fn (): DeletedResourceOutput => $this->deleteProduct($productId, $product),
             );
         } catch (ProductNotFound) {
             return $this->notFound();
@@ -175,9 +173,7 @@ final class ProductsController extends AbstractApiController
             $product = Products::requireFirstById($productId);
 
             $output = $this->transaction(
-                fn (): ProductOutput => $product->isFree()
-                    ? $this->updateFreeProduct($productId, $input)
-                    : $this->updatePresetProduct($productId, $product->preset_id, $input),
+                fn (): ProductOutput => $this->updateProduct($productId, $product, $input),
             );
         } catch (ProductNotFound) {
             return $this->notFound();
@@ -240,6 +236,22 @@ final class ProductsController extends AbstractApiController
         Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
 
         return DeletedResourceOutput::fromValues(id: $id);
+    }
+
+    /**
+     * @param  positive-int                    $id
+     * @throws PresetProductTotalsUpdateFailed
+     * @throws PresetRequiresProducts
+     * @throws PresetReserved
+     * @throws ProductDeletionFailed
+     * @throws ProductMembershipChanged
+     * @throws ProductNotFound
+     */
+    private function deleteProduct(int $id, Products $product): DeletedResourceOutput
+    {
+        return $product->isFree()
+            ? $this->deleteFreeProduct($id)
+            : $this->deletePresetProduct($id, $product->preset_id);
     }
 
     /**
@@ -338,5 +350,23 @@ final class ProductsController extends AbstractApiController
         }
 
         return ProductOutput::fromModel($product);
+    }
+
+    /**
+     * @param  positive-int                        $id
+     * @throws PresetProductTotalPriceUpdateFailed
+     * @throws PresetReserved
+     * @throws ProductMembershipChanged
+     * @throws ProductNotFound
+     * @throws ProductUpdateFailed
+     */
+    private function updateProduct(
+        int $id,
+        Products $product,
+        ProductsUpdateInput $input,
+    ): ProductOutput {
+        return $product->isFree()
+            ? $this->updateFreeProduct($id, $input)
+            : $this->updatePresetProduct($id, $product->preset_id, $input);
     }
 }
