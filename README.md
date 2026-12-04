@@ -527,3 +527,10 @@ WHERE id = ? AND status = 'available';
 InnoDB row locks allow only one request to change the status. The app checks how many rows the query changed.
 
 When products in a preset change, the app locks the preset before it locks the products.
+
+## Assumptions
+
+- Two fixed Bearer tokens: client and manager.
+- Reserved presets and their products cannot be changed or deleted.
+- When a manager deletes an available preset, its products become free.
+- The app does not store the identity of the customer who reserved a preset.
