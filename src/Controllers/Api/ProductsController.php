@@ -15,6 +15,7 @@ use App\Exceptions\Models\PresetReserved;
 use App\Exceptions\Models\ProductCreationFailed;
 use App\Exceptions\Models\ProductDeletionFailed;
 use App\Exceptions\Models\ProductNotFound;
+use App\Exceptions\Models\ProductPresetMismatch;
 use App\Exceptions\Models\ProductUpdateFailed;
 use App\Exceptions\Plugins\ManagerRoleRequired;
 use App\Exceptions\Plugins\Unauthenticated;
@@ -266,8 +267,14 @@ final class ProductsController extends AbstractApiController
 
         $product = Products::requireFirstByIdForUpdate($id);
 
-        if ($preset === null || !$product->hasPresetId($presetId)) {
+        if ($preset === null) {
             throw new ProductMembershipChanged();
+        }
+
+        try {
+            $product->assertPresetId($presetId);
+        } catch (ProductPresetMismatch $exception) {
+            throw ProductMembershipChanged::fromProductPresetMismatch($exception);
         }
 
         $preset->assertAvailable();

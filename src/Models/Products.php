@@ -9,6 +9,7 @@ use App\Exceptions\Models\ProductAlreadyAssigned;
 use App\Exceptions\Models\ProductCreationFailed;
 use App\Exceptions\Models\ProductDeletionFailed;
 use App\Exceptions\Models\ProductNotFound;
+use App\Exceptions\Models\ProductPresetMismatch;
 use App\Exceptions\Models\ProductUpdateFailed;
 use Phalcon\Db\Adapter\AdapterInterface;
 use Phalcon\Mvc\Model;
@@ -31,6 +32,17 @@ final class Products extends Model
     ): void {
         $this->name  = $name ?? $this->name;
         $this->price = $price ?? $this->price;
+    }
+
+    /**
+     * @param  positive-int          $presetId
+     * @throws ProductPresetMismatch
+     */
+    public function assertPresetId(int $presetId): void
+    {
+        if (!$this->hasPresetId($presetId)) {
+            throw new ProductPresetMismatch();
+        }
     }
 
     /**

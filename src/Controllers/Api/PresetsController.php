@@ -18,6 +18,7 @@ use App\Exceptions\Models\PresetReserved;
 use App\Exceptions\Models\PresetUpdateFailed;
 use App\Exceptions\Models\ProductAlreadyAssigned;
 use App\Exceptions\Models\ProductNotFound;
+use App\Exceptions\Models\ProductPresetMismatch;
 use App\Exceptions\Models\ProductUpdateFailed;
 use App\Exceptions\Plugins\ManagerRoleRequired;
 use App\Exceptions\Plugins\Unauthenticated;
@@ -286,9 +287,7 @@ final class PresetsController extends AbstractApiController
 
                 $product = Products::requireFirstByIdForUpdate($productId);
 
-                if (!$product->hasPresetId($presetId)) {
-                    return $this->notFound();
-                }
+                $product->assertPresetId($presetId);
 
                 $preset->assertCanRemoveProduct();
 
@@ -308,6 +307,8 @@ final class PresetsController extends AbstractApiController
         } catch (PresetReserved) {
             return $this->conflict('PRESET_IS_IMMUTABLE');
         } catch (ProductNotFound) {
+            return $this->notFound();
+        } catch (ProductPresetMismatch) {
             return $this->notFound();
         } catch (PresetRequiresProducts) {
             return $this->conflict('PRESET_REQUIRES_PRODUCTS');
