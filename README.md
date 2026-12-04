@@ -62,6 +62,15 @@ Start again:
 docker compose up -d --wait
 ```
 
+Reset (deletes all data):
+
+```sh
+docker compose down -v &&
+docker compose up -d --wait database &&
+docker compose run --rm --no-deps app composer migrate &&
+docker compose up -d --wait
+```
+
 ## Tests
 
 Start the app and run:
