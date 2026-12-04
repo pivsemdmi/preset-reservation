@@ -7,7 +7,7 @@ namespace App\Output\Controllers\Api;
 use Phalcon\Contracts\Paginator\Repository;
 
 /**
- * @phpstan-type PageItem array<string, mixed>
+ * @phpstan-type PageItem array<array-key, mixed>
  * @phpstan-type PageMeta array{
  *     page:        positive-int,
  *     per_page:    positive-int,
