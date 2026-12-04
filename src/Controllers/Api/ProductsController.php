@@ -120,12 +120,10 @@ final class ProductsController extends AbstractApiController
             return $this->pageOutOfRange();
         }
 
-        $output = PageResponseOutput::fromRepository(
+        return $this->ok(PageResponseOutput::fromRepository(
             items: ProductOutput::fromPaginateRows($paginate),
             paginate: $paginate,
-        );
-
-        return $this->ok($output);
+        ));
     }
 
     /**
@@ -186,9 +184,7 @@ final class ProductsController extends AbstractApiController
 
         $product->createOrFail();
 
-        $output = new ItemResponseOutput(ProductOutput::fromModel($product));
-
-        return $this->created($output);
+        return $this->created(new ItemResponseOutput(ProductOutput::fromModel($product)));
     }
 
     /**
@@ -296,9 +292,7 @@ final class ProductsController extends AbstractApiController
 
         $this->saveProductUpdate($product, $input);
 
-        $output = new ItemResponseOutput(ProductOutput::fromModel($product));
-
-        return $this->updated($output);
+        return $this->updated(new ItemResponseOutput(ProductOutput::fromModel($product)));
     }
 
     /**
@@ -323,8 +317,6 @@ final class ProductsController extends AbstractApiController
             Presets::updateProductTotalPriceById($this->db, $presetId);
         }
 
-        $output = new ItemResponseOutput(ProductOutput::fromModel($product));
-
-        return $this->updated($output);
+        return $this->updated(new ItemResponseOutput(ProductOutput::fromModel($product)));
     }
 }

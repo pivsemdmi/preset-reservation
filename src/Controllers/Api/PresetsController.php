@@ -77,9 +77,7 @@ final class PresetsController extends AbstractApiController
                 $preset = Presets::findFirstByIdForUpdate($presetId)
                     ?? throw new \LogicException('Expected the locked preset.');
 
-                $output = new ItemResponseOutput(PresetOutput::fromModel($preset));
-
-                return $this->updated($output);
+                return $this->updated(new ItemResponseOutput(PresetOutput::fromModel($preset)));
             });
         } catch (PresetNotFound) {
             return $this->notFound();
@@ -146,9 +144,7 @@ final class PresetsController extends AbstractApiController
                 $preset = Presets::findFirstByIdForUpdate($presetId)
                     ?? throw new \LogicException('Expected the locked preset.');
 
-                $output = new ItemResponseOutput(PresetOutput::fromModel($preset));
-
-                return $this->created($output);
+                return $this->created(new ItemResponseOutput(PresetOutput::fromModel($preset)));
             });
         } catch (ProductNotFound) {
             return $this->notFound();
@@ -245,12 +241,10 @@ final class PresetsController extends AbstractApiController
             return $this->pageOutOfRange();
         }
 
-        $output = PageResponseOutput::fromRepository(
+        return $this->ok(PageResponseOutput::fromRepository(
             items: PresetOutput::fromPaginateRows($paginate),
             paginate: $paginate,
-        );
-
-        return $this->ok($output);
+        ));
     }
 
     /**
@@ -304,9 +298,7 @@ final class PresetsController extends AbstractApiController
                 $preset = Presets::findFirstByIdForUpdate($presetId)
                     ?? throw new \LogicException('Expected the locked preset.');
 
-                $output = new ItemResponseOutput(PresetOutput::fromModel($preset));
-
-                return $this->updated($output);
+                return $this->updated(new ItemResponseOutput(PresetOutput::fromModel($preset)));
             });
         } catch (PresetNotFound) {
             return $this->notFound();
@@ -374,11 +366,9 @@ final class PresetsController extends AbstractApiController
             'columns' => ['name', 'price'],
         ]);
 
-        $output = new ItemResponseOutput(
+        return $this->ok(new ItemResponseOutput(
             PresetPreviewOutput::fromModel($preset, $relatedProducts),
-        );
-
-        return $this->ok($output);
+        ));
     }
 
     /**
@@ -422,9 +412,7 @@ final class PresetsController extends AbstractApiController
 
                 $preset->updateOrFail();
 
-                $output = new ItemResponseOutput(PresetOutput::fromModel($preset));
-
-                return $this->updated($output);
+                return $this->updated(new ItemResponseOutput(PresetOutput::fromModel($preset)));
             });
         } catch (PresetNotFound) {
             return $this->notFound();
