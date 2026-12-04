@@ -55,7 +55,9 @@ final class ProductsController extends AbstractApiController
             return $this->mappingFailed($error);
         }
 
-        return $this->createProduct($input);
+        $output = $this->createProduct($input);
+
+        return $this->created(new ItemResponseOutput($output));
     }
 
     /**
@@ -191,13 +193,13 @@ final class ProductsController extends AbstractApiController
     /**
      * @throws ProductCreationFailed
      */
-    private function createProduct(ProductsCreateInput $input): ResponseInterface
+    private function createProduct(ProductsCreateInput $input): ProductOutput
     {
         $product = Products::newFreeProduct($input->name, $input->price);
 
         $product->createOrFail();
 
-        return $this->created(new ItemResponseOutput(ProductOutput::fromModel($product)));
+        return ProductOutput::fromModel($product);
     }
 
     /**
