@@ -27,6 +27,7 @@ use App\Output\Controllers\Api\ItemResponseOutput;
 use App\Output\Controllers\Api\PageResponseOutput;
 use App\Output\Controllers\Api\PresetOutput;
 use App\Output\Controllers\Api\PresetPreviewOutput;
+use App\Output\Controllers\Api\PresetReservationOutput;
 use CuyZ\Valinor\Mapper\MappingError;
 use Phalcon\Http\ResponseInterface;
 
@@ -327,12 +328,12 @@ final class PresetsController extends AbstractApiController
         $reserved = Presets::reserveById($this->db, $presetId);
 
         if ($reserved) {
-            return $this->ok([
-                'data' => [
-                    'id'     => $presetId,
-                    'status' => Presets::STATUS_RESERVED,
-                ],
-            ]);
+            return $this->ok(new ItemResponseOutput(
+                PresetReservationOutput::fromValues(
+                    id: $presetId,
+                    status: Presets::STATUS_RESERVED,
+                ),
+            ));
         }
 
         $preset = Presets::findFirstById($presetId);
