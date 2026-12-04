@@ -180,13 +180,17 @@ final class PresetsController extends AbstractApiController
                 'total_price',
                 'price',
             ],
-            'order'   => sprintf(
+            'order'   => sprintf('id %s', $direction),
+        ];
+
+        if ($query->sort !== 'id') {
+            $parameters['order'] = sprintf(
                 '%s %s, id %s',
                 $query->sort,
                 $direction,
                 $direction,
-            ),
-        ];
+            );
+        }
 
         if ($query->status !== null) {
             $parameters += [

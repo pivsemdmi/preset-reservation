@@ -10,11 +10,11 @@ use CuyZ\Valinor\Mapper\Configurator\MapFromKey;
 final readonly class PresetsIndexInput
 {
     /**
-     * @param positive-int                  $page
-     * @param int<1, 10>                    $perPage
-     * @param 'available'|'reserved'|null   $status
-     * @param 'product_count'|'total_price' $sort
-     * @param 'asc'|'desc'                  $direction
+     * @param positive-int                       $page
+     * @param int<1, 10>                         $perPage
+     * @param 'available'|'reserved'|null        $status
+     * @param 'id'|'product_count'|'total_price' $sort
+     * @param 'asc'|'desc'                       $direction
      */
     public function __construct(
         #[MapQueryInteger]
@@ -23,7 +23,7 @@ final readonly class PresetsIndexInput
         #[MapQueryInteger]
         public int $perPage = 10,
         public ?string $status = null,
-        public string $sort = 'total_price',
+        public string $sort = 'id',
         public string $direction = 'asc',
     ) {
     }
