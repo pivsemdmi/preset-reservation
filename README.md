@@ -492,3 +492,26 @@ curl -i -X POST -H "Authorization: Bearer $M" -H 'Content-Type: application/json
 ```
 
 </details>
+
+## Indexes
+
+The `presets` table stores `total_price` and `product_count` for sorting by indexes. The app updates these values in the same transaction as the related changes.
+
+| Index                     | Purpose                                     |
+|---------------------------|---------------------------------------------|
+| `total_price`             | Sort by total price.                        |
+| `product_count`           | Sort by product count.                      |
+| `(status, total_price)`   | Filter by status and sort by total price.   |
+| `(status, product_count)` | Filter by status and sort by product count. |
+
+Composite indexes start with `status` because the filter uses `=`.
+
+InnoDB adds the primary key (`id`) to secondary indexes. If two rows have the same sort value, the query sorts them by `id`.
+
+Both lists sort by `id` by default. There is no separate `(status, id)` index.
+
+The foreign key index on `preset_id` helps find products of a preset and calculate its totals.
+
+## Pagination
+
+Offset pagination allows users to select a page by number. Large offsets make queries slower.
