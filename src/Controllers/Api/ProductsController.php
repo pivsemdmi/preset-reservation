@@ -204,7 +204,7 @@ final class ProductsController extends AbstractApiController
      */
     private function deleteFreeProduct(int $id): ResponseInterface
     {
-        $product = $this->lockFreeProduct($id);
+        $product = $this->requireFreeProductForUpdate($id);
 
         $product->deleteOrFail();
 
@@ -225,7 +225,7 @@ final class ProductsController extends AbstractApiController
      */
     private function deletePresetProduct(int $id, int $presetId): ResponseInterface
     {
-        [$product, $preset] = $this->lockPresetProduct($id, $presetId);
+        [$product, $preset] = $this->requirePresetProductForUpdate($id, $presetId);
 
         $preset->assertAvailable();
 
@@ -245,7 +245,7 @@ final class ProductsController extends AbstractApiController
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
      */
-    private function lockFreeProduct(int $id): Products
+    private function requireFreeProductForUpdate(int $id): Products
     {
         $product = Products::requireFirstByIdForUpdate($id);
 
@@ -265,7 +265,7 @@ final class ProductsController extends AbstractApiController
      * @throws ProductMembershipChanged
      * @throws ProductNotFound
      */
-    private function lockPresetProduct(int $id, int $presetId): array
+    private function requirePresetProductForUpdate(int $id, int $presetId): array
     {
         $preset = Presets::findFirstByIdForUpdate($presetId);
 
@@ -307,7 +307,7 @@ final class ProductsController extends AbstractApiController
         int $id,
         ProductsUpdateInput $input,
     ): ResponseInterface {
-        $product = $this->lockFreeProduct($id);
+        $product = $this->requireFreeProductForUpdate($id);
 
         $this->saveProductUpdate($product, $input);
 
@@ -328,7 +328,7 @@ final class ProductsController extends AbstractApiController
         int $presetId,
         ProductsUpdateInput $input,
     ): ResponseInterface {
-        [$product, $preset] = $this->lockPresetProduct($id, $presetId);
+        [$product, $preset] = $this->requirePresetProductForUpdate($id, $presetId);
 
         $preset->assertAvailable();
 
