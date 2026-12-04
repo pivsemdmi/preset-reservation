@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\Exceptions\Controllers\InvalidModelId;
 use App\Exceptions\Controllers\PageOutOfRange;
 use App\Exceptions\Plugins\ManagerRoleRequired;
 use App\Exceptions\Plugins\Unauthenticated;
@@ -38,18 +39,6 @@ abstract class AbstractController extends Controller
     }
 
     /**
-     * @return false|positive-int
-     */
-    protected function filterModelId(mixed $value): false | int
-    {
-        if (!is_int($value) && !is_string($value)) {
-            return false;
-        }
-
-        return filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-    }
-
-    /**
      * @template T of ModelInterface
      * @param  (array<string, mixed>&array{
      *     model: class-string<T>,
@@ -77,6 +66,29 @@ abstract class AbstractController extends Controller
         }
 
         return $paginate;
+    }
+
+    /**
+     * @return positive-int
+     * @throws InvalidModelId
+     */
+    protected function requireModelId(mixed $value): int
+    {
+        if (!is_int($value) && !is_string($value)) {
+            throw new InvalidModelId();
+        }
+
+        $id = filter_var(
+            $value,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]],
+        );
+
+        if ($id === false) {
+            throw new InvalidModelId();
+        }
+
+        return $id;
     }
 
     /**

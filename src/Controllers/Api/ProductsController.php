@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers\Api;
 
+use App\Exceptions\Controllers\InvalidModelId;
 use App\Exceptions\Controllers\InvalidRequestData;
 use App\Exceptions\Controllers\PageOutOfRange;
 use App\Exceptions\Controllers\ProductMembershipChanged;
@@ -60,9 +61,9 @@ final class ProductsController extends AbstractApiController
      */
     public function deleteAction(string $id): ResponseInterface
     {
-        $productId = $this->filterModelId($id);
-
-        if ($productId === false) {
+        try {
+            $productId = $this->requireModelId($id);
+        } catch (InvalidModelId) {
             return $this->notFound();
         }
 
@@ -135,9 +136,9 @@ final class ProductsController extends AbstractApiController
      */
     public function updateAction(string $id): ResponseInterface
     {
-        $productId = $this->filterModelId($id);
-
-        if ($productId === false) {
+        try {
+            $productId = $this->requireModelId($id);
+        } catch (InvalidModelId) {
             return $this->notFound();
         }
 

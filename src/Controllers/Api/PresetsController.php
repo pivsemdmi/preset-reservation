@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers\Api;
 
+use App\Exceptions\Controllers\InvalidModelId;
 use App\Exceptions\Controllers\InvalidRequestData;
 use App\Exceptions\Controllers\PageOutOfRange;
 use App\Exceptions\Models\PresetCreationFailed;
@@ -42,9 +43,9 @@ final class PresetsController extends AbstractApiController
      */
     public function addProductAction(string $id): ResponseInterface
     {
-        $presetId = $this->filterModelId($id);
-
-        if ($presetId === false) {
+        try {
+            $presetId = $this->requireModelId($id);
+        } catch (InvalidModelId) {
             return $this->notFound();
         }
 
@@ -163,9 +164,9 @@ final class PresetsController extends AbstractApiController
      */
     public function deleteAction(string $id): ResponseInterface
     {
-        $presetId = $this->filterModelId($id);
-
-        if ($presetId === false) {
+        try {
+            $presetId = $this->requireModelId($id);
+        } catch (InvalidModelId) {
             return $this->notFound();
         }
 
@@ -261,15 +262,10 @@ final class PresetsController extends AbstractApiController
      */
     public function removeProductAction(string $id, string $productId): ResponseInterface
     {
-        $presetId = $this->filterModelId($id);
-
-        if ($presetId === false) {
-            return $this->notFound();
-        }
-
-        $productId = $this->filterModelId($productId);
-
-        if ($productId === false) {
+        try {
+            $presetId  = $this->requireModelId($id);
+            $productId = $this->requireModelId($productId);
+        } catch (InvalidModelId) {
             return $this->notFound();
         }
 
@@ -322,9 +318,9 @@ final class PresetsController extends AbstractApiController
      */
     public function reserveAction(string $id): ResponseInterface
     {
-        $presetId = $this->filterModelId($id);
-
-        if ($presetId === false) {
+        try {
+            $presetId = $this->requireModelId($id);
+        } catch (InvalidModelId) {
             return $this->notFound();
         }
 
@@ -356,9 +352,9 @@ final class PresetsController extends AbstractApiController
 
     public function showAction(string $id): ResponseInterface
     {
-        $presetId = $this->filterModelId($id);
-
-        if ($presetId === false) {
+        try {
+            $presetId = $this->requireModelId($id);
+        } catch (InvalidModelId) {
             return $this->notFound();
         }
 
@@ -388,9 +384,9 @@ final class PresetsController extends AbstractApiController
      */
     public function updateAction(string $id): ResponseInterface
     {
-        $presetId = $this->filterModelId($id);
-
-        if ($presetId === false) {
+        try {
+            $presetId = $this->requireModelId($id);
+        } catch (InvalidModelId) {
             return $this->notFound();
         }
 
