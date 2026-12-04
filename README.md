@@ -1,6 +1,13 @@
 # preset-reservation
 
-This project is a Phalcon scaffold for a preset catalog and reservation service.
+Preset catalog and reservation service built with Phalcon, MySQL, Volt and Vue 3.
+
+## Features
+
+- View, filter, and sort presets.
+- Preview and reserve presets.
+- View products.
+- Manage presets and products through the API.
 
 ## First start
 
