@@ -405,3 +405,90 @@ Delete the preset (200):
 ```
 
 </details>
+
+### Errors
+
+| HTTP | Code                         |
+|------|------------------------------|
+| 401  | `UNAUTHENTICATED`            |
+| 403  | `FORBIDDEN`                  |
+| 404  | `RESOURCE_NOT_FOUND`         |
+| 405  | `METHOD_NOT_ALLOWED`         |
+| 409  | `PRESET_ALREADY_RESERVED`    |
+| 409  | `PRESET_IS_IMMUTABLE`        |
+| 409  | `PRESET_REQUIRES_PRODUCTS`   |
+| 409  | `PRODUCT_ALREADY_ASSIGNED`   |
+| 409  | `PRODUCT_MEMBERSHIP_CHANGED` |
+| 422  | `INVALID_REQUEST_STRUCTURE`  |
+| 422  | `VALIDATION_FAILED`          |
+| 422  | `PAGE_OUT_OF_RANGE`          |
+| 500  | `INTERNAL_ERROR`             |
+
+Request without a token:
+
+```sh
+curl -i "$BASE/presets"
+```
+
+<details>
+<summary>Response</summary>
+
+401:
+
+```json
+{
+  "error": {
+    "code": "UNAUTHENTICATED"
+  }
+}
+```
+
+</details>
+
+Reserve the same preset again:
+
+```sh
+curl -i -X POST -H "Authorization: Bearer $C" "$BASE/presets/1/reserve"
+```
+
+<details>
+<summary>Response</summary>
+
+409:
+
+```json
+{
+  "error": {
+    "code": "PRESET_ALREADY_RESERVED"
+  }
+}
+```
+
+</details>
+
+Create a product with an empty name:
+
+```sh
+curl -i -X POST -H "Authorization: Bearer $M" -H 'Content-Type: application/json' \
+  -d '{"name":"","price":600}' "$BASE/products"
+```
+
+<details>
+<summary>Response</summary>
+
+422:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_FAILED"
+  },
+  "errors": {
+    "name": [
+      "Use 1 to 255 characters."
+    ]
+  }
+}
+```
+
+</details>
