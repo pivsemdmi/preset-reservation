@@ -23,6 +23,7 @@ use App\Input\Controllers\Api\PresetsIndexInput;
 use App\Input\Controllers\Api\PresetsUpdateInput;
 use App\Models\Presets;
 use App\Models\Products;
+use App\Output\Controllers\Api\DeletedResourceOutput;
 use App\Output\Controllers\Api\ItemResponseOutput;
 use App\Output\Controllers\Api\PageResponseOutput;
 use App\Output\Controllers\Api\PresetOutput;
@@ -184,7 +185,9 @@ final class PresetsController extends AbstractApiController
 
                 $preset->deleteOrFail();
 
-                return $this->deleted(['data' => ['id' => $presetId]]);
+                return $this->deleted(new ItemResponseOutput(
+                    DeletedResourceOutput::fromValues(id: $presetId),
+                ));
             });
         } catch (PresetNotFound) {
             return $this->notFound();

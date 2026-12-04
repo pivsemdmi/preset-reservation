@@ -19,6 +19,7 @@ use App\Input\Controllers\Api\ProductsIndexInput;
 use App\Input\Controllers\Api\ProductsUpdateInput;
 use App\Models\Presets;
 use App\Models\Products;
+use App\Output\Controllers\Api\DeletedResourceOutput;
 use App\Output\Controllers\Api\ItemResponseOutput;
 use App\Output\Controllers\Api\PageResponseOutput;
 use App\Output\Controllers\Api\ProductOutput;
@@ -199,7 +200,9 @@ final class ProductsController extends AbstractApiController
 
         $product->deleteOrFail();
 
-        return $this->deleted(['data' => ['id' => $product->id]]);
+        return $this->deleted(new ItemResponseOutput(
+            DeletedResourceOutput::fromValues(id: $id),
+        ));
     }
 
     /**
@@ -223,7 +226,9 @@ final class ProductsController extends AbstractApiController
 
         Presets::updateProductCountAndTotalPriceById($this->db, $presetId);
 
-        return $this->deleted(['data' => ['id' => $product->id]]);
+        return $this->deleted(new ItemResponseOutput(
+            DeletedResourceOutput::fromValues(id: $id),
+        ));
     }
 
     /**
