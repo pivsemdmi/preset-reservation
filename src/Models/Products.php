@@ -35,6 +35,17 @@ final class Products extends Model
     }
 
     /**
+     * @phpstan-assert null $this->preset_id
+     * @throws ProductAlreadyAssigned
+     */
+    public function assertFree(): void
+    {
+        if (!$this->isFree()) {
+            throw new ProductAlreadyAssigned();
+        }
+    }
+
+    /**
      * @param  positive-int          $presetId
      * @throws ProductPresetMismatch
      */
@@ -51,9 +62,7 @@ final class Products extends Model
      */
     public function assignToPreset(int $presetId): void
     {
-        if (!$this->isFree()) {
-            throw new ProductAlreadyAssigned();
-        }
+        $this->assertFree();
 
         $this->preset_id = $presetId;
     }

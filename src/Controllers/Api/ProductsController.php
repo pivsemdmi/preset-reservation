@@ -12,6 +12,7 @@ use App\Exceptions\Models\PresetProductTotalPriceUpdateFailed;
 use App\Exceptions\Models\PresetProductTotalsUpdateFailed;
 use App\Exceptions\Models\PresetRequiresProducts;
 use App\Exceptions\Models\PresetReserved;
+use App\Exceptions\Models\ProductAlreadyAssigned;
 use App\Exceptions\Models\ProductCreationFailed;
 use App\Exceptions\Models\ProductDeletionFailed;
 use App\Exceptions\Models\ProductNotFound;
@@ -246,8 +247,10 @@ final class ProductsController extends AbstractApiController
     {
         $product = Products::requireFirstByIdForUpdate($id);
 
-        if (!$product->isFree()) {
-            throw new ProductMembershipChanged();
+        try {
+            $product->assertFree();
+        } catch (ProductAlreadyAssigned $exception) {
+            throw ProductMembershipChanged::fromProductAlreadyAssigned($exception);
         }
 
         return $product;
